@@ -1,30 +1,24 @@
 {
-  "name": "watch",
-  "author": "MakeAwesomeHappen",
+  "name": "shopping_list",
+  "author": "Skycoder42",
   "version": "1.0.0",
-  "keywords": ["pebble-app"],
+  "keywords": [
+    "pebble-app"
+  ],
   "private": true,
   "dependencies": {},
   "pebble": {
-    "displayName": "watch",
-    "uuid": "6dcf14f6-242d-4cab-a57c-f5a4c3d7742e",
+    "displayName": "Shopping List",
+    "uuid": "2c0c1633-c27b-49d9-95eb-e2fa68c06719",
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "aplite",
-      "basalt",
-      "chalk",
-      "diorite",
-      "emery",
-      "flint",
-      "gabbro"
+      "emery"
     ],
     "watchapp": {
       "watchface": false
     },
-    "messageKeys": [
-      "dummy"
-    ],
+    "messageKeys": [],
     "resources": {
       "media": []
     }

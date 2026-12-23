@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "github.vscode-github-actions",
+    "dart-code.flutter",
+    "dart-code.dart-code",
+    "llvm-vs-code-extensions.vscode-clangd",
+    "timonwong.shellcheck",
+    "redhat.vscode-yaml"
+  ]
+}
