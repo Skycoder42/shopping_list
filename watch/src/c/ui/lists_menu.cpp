@@ -4,7 +4,15 @@
 #include <string>
 
 ListsMenu::ListsMenu(PWindow &window, GRect bounds)
-    : PMenuLayer(window, bounds) {}
+    : PMenuLayer(window, bounds) {
+  // dark
+  this->setNormalColors(GColorBlack, GColorRichBrilliantLavender);
+  this->setHighlightColors(GColorRichBrilliantLavender, GColorImperialPurple);
+
+  // // light
+  // this->setNormalColors(GColorWhite, GColorImperialPurple);
+  // this->setHighlightColors(GColorImperialPurple, GColorWhite);
+}
 
 void ListsMenu::addShoppingList(ShoppingList list) {
   this->shoppingLists.push_back(std::move(list));
