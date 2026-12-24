@@ -1,0 +1,11 @@
+{
+  "sandbox": {
+    "network": {
+      "allow": [
+        "pypi.org",
+        "dash.repebble.com",
+        "sdk.repebble.com"
+      ]
+    }
+  }
+}
