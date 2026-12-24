@@ -4,9 +4,47 @@
 # Feel free to customize this to your needs.
 #
 import os.path
+import types
+
+from waflib.TaskGen import after_method, feature
+
+# C flags of the SDK that g++ does not accept
+C_ONLY_FLAGS = ['-std=c99', '-Wno-error=builtin-declaration-mismatch']
+CXX_FLAGS = [
+    '-std=c++20',
+    # The SDK linker script does not support exceptions
+    '-fno-exceptions',
+    '-fno-rtti',
+    # Apps are single threaded, so local statics need no locking
+    '-fno-threadsafe-statics',
+    # Allow partial designated initializers, e.g. `WindowHandlers{.load = ...}`
+    '-Wno-missing-field-initializers',
+]
 
 top = '.'
 out = 'build'
+
+
+@feature('c')
+@after_method('process_source')
+def fix_pebble_h_dependencies_cxx(task_gen):
+    """Build the generated headers used by pebble.h first. The SDK only does this for C files."""
+    from pebble_sdk_common import _wrap_c_preproc_scan  # only importable once the SDK is loaded
+
+    for task in task_gen.tasks:
+        if type(task).__name__ == 'cxx':
+            task.scan = types.MethodType(_wrap_c_preproc_scan, task)
+
+
+def configure_cxx(ctx):
+    """Set up g++ for each platform, based on the C configuration of the SDK."""
+    for platform in ctx.env.TARGET_PLATFORMS:
+        env = ctx.all_envs[platform]
+        env.CXX = [env.CC[0][:-len('gcc')] + 'g++']
+        env.CXX_SRC_F = []
+        env.CXX_TGT_F = ['-c', '-o']
+        env.CXXFLAGS = [flag for flag in env.CFLAGS if flag not in C_ONLY_FLAGS] + CXX_FLAGS
+        env.append_value('LDFLAGS', ['-lstdc++_nano'])
 
 
 def options(ctx):
@@ -21,10 +59,12 @@ def configure(ctx):
     Universal configuration: add your change prior to calling ctx.load('pebble_sdk').
     """
     ctx.load('pebble_sdk')
+    configure_cxx(ctx)
 
 
 def build(ctx):
     ctx.load('pebble_sdk')
+    ctx.load('cxx')
 
     build_worker = os.path.exists('worker_src')
     binaries = []
@@ -36,12 +76,12 @@ def build(ctx):
         ctx.env.append_value('LINKFLAGS', ['-Wl,--no-warn-rwx-segments'])
         ctx.set_group(ctx.env.PLATFORM_NAME)
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)
-        ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'), target=app_elf, bin_type='app')
+        ctx.pbl_build(source=ctx.path.ant_glob(['src/c/**/*.c', 'src/c/**/*.cpp']), target=app_elf, bin_type='app')
 
         if build_worker:
             worker_elf = '{}/pebble-worker.elf'.format(ctx.env.BUILD_DIR)
             binaries.append({'platform': platform, 'app_elf': app_elf, 'worker_elf': worker_elf})
-            ctx.pbl_build(source=ctx.path.ant_glob('worker_src/c/**/*.c'),
+            ctx.pbl_build(source=ctx.path.ant_glob(['worker_src/c/**/*.c', 'worker_src/c/**/*.cpp']),
                           target=worker_elf,
                           bin_type='worker')
         else:

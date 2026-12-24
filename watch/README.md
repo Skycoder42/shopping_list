@@ -1,6 +1,6 @@
 # shopping_list
 
-A Pebble watchapp/watchface written in C using the Pebble SDK.
+A Pebble watchapp/watchface written in C++ using the Pebble SDK.
 
 ## Building & running
 
@@ -29,12 +29,12 @@ the source to one display.
 ## Project layout
 
 ```
-src/c/           C source for the watchapp
+src/c/           C++ source for the watchapp
 src/pkjs/        PebbleKit JS (phone-side) source, if any
 worker_src/c/    Background worker source, if any
 resources/       Images, fonts, and other bundled resources
 package.json     Project metadata (UUID, platforms, resources, message keys)
-wscript          Build rules — usually no need to edit
+wscript          Build rules, including the C++ setup
 ```
 
 By default this project is configured as a watchapp. To make it a watchface,

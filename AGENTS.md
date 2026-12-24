@@ -4,7 +4,7 @@ alwaysApply: true
 
 ## Project Overview
 
-This is a Pebble smartwatch application written in C using the Pebble SDK.
+This is a Pebble smartwatch application written in C++20 using the (C-only) Pebble SDK.
 
 ## Supported Platforms
 
@@ -64,11 +64,23 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 ## Project Structure
 
 ```
-src/c/           - C source files for the watchapp
+src/c/           - C++ source files for the watchapp (C files work too)
 src/pkjs/        - PebbleKitJS files (currently empty)
 worker_src/c/    - Worker source files (optional, not present)
 resources/       - Images, fonts, and other resources (not present)
 ```
+
+## C++ Conventions
+
+The SDK has no official C++ support. The setup lives in `watch/wscript` (g++ flags) and `watch/src/c/core/runtime.cpp` (`new`/`delete` and error handlers).
+
+- Include `core/pebble.hpp`, never `<pebble.h>` directly: the SDK header has no `extern "C"` guard.
+- Exceptions and RTTI are disabled. A failed `new` or an invalid container operation logs an error and crashes the app. Use `new (std::nothrow)` for large allocations that may fail.
+- SDK callbacks are plain function pointers: use static functions or lambdas without captures, and pass `this` as user data.
+- `<vector>`, `<memory>` and templates are cheap. Use `std::string`, `std::map` and `std::function` sparingly, as each adds several hundred bytes.
+- Never use iostreams or `std::stringstream`, they do not fit into the app memory. `<ctime>` does not compile with the SDK flags, use the C functions from `pebble.h`.
+- If the linker reports an undefined `std::__throw_*` function, add it to `runtime.cpp`.
+
 ## Configuration
 
 By default, this project is initialized as a watchface. To make it an app, replace "watchface": true with "watchface": false in package.json.
