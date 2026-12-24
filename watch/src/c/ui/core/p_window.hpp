@@ -15,6 +15,8 @@ public:
     return *window;
   }
 
+  Window *getWindow() const;
+
   // Closes the window, which also deletes this object.
   void dismiss(bool animated = true);
 
@@ -26,11 +28,11 @@ protected:
 
   void setBackgroundColor(GColor color);
 
-  virtual void onLoad() {}
-  virtual void onUnload() {}
+  virtual void onLoad();
+  virtual void onUnload();
 
-  virtual void onAppear() {}
-  virtual void onDisappear() {}
+  virtual void onAppear();
+  virtual void onDisappear();
 
 private:
   Window *window;

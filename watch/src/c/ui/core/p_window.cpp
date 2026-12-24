@@ -15,6 +15,10 @@ PWindow::~PWindow() {
   window_destroy(window);
 }
 
+Window *PWindow::getWindow() const {
+  return window;
+}
+
 void PWindow::dismiss(bool animated) {
   window_stack_remove(window, animated);
 }
@@ -26,6 +30,14 @@ Layer *PWindow::getRootLayer() const {
 void PWindow::setBackgroundColor(GColor color) {
   window_set_background_color(window, color);
 }
+
+void PWindow::onLoad() {}
+
+void PWindow::onUnload() {}
+
+void PWindow::onAppear() {}
+
+void PWindow::onDisappear() {}
 
 void PWindow::push() {
   window_stack_push(window, true);

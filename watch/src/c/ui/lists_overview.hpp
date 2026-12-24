@@ -1,13 +1,9 @@
 #pragma once
 
-#include <string>
-#include <vector>
+#include <optional>
 
 #include "c/ui/core/p_window.hpp"
-
-struct ShoppingList {
-  std::string name;
-};
+#include "c/ui/lists_menu.hpp"
 
 class ListsOverview : public PWindow {
 public:
@@ -17,10 +13,6 @@ protected:
   void onLoad() override;
   void onUnload() override;
 
-  void onAppear() override;
-
 private:
-  std::vector<ShoppingList> shoppingLists;
-
-  TextLayer *timeLayer;
+  std::optional<ListsMenu> menuLayer;
 };

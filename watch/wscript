@@ -19,6 +19,8 @@ CXX_FLAGS = [
     '-fno-threadsafe-statics',
     # Allow partial designated initializers, e.g. `WindowHandlers{.load = ...}`
     '-Wno-missing-field-initializers',
+    # Some SDK macros contain casts such as `(const int16_t)16`
+    '-Wno-ignored-qualifiers',
 ]
 
 top = '.'
