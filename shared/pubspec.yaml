@@ -1,0 +1,10 @@
+name: shopping_list_shared
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+
+dev_dependencies:
+  dart_test_tools: ^8.4.3
