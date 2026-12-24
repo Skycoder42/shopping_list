@@ -14,11 +14,13 @@ public:
   ListsOverview();
 
 protected:
-  void on_load() override;
-  void on_unload() override;
+  void onLoad() override;
+  void onUnload() override;
 
-  void on_appear() override;
+  void onAppear() override;
 
 private:
-  std::vector<ShoppingList> _shopping_lists;
+  std::vector<ShoppingList> shoppingLists;
+
+  TextLayer *timeLayer;
 };

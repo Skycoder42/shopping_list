@@ -11,7 +11,7 @@ public:
 
   template <typename T, typename... Args> static T &show(Args &&...args) {
     T *window = new T(std::forward<Args>(args)...);
-    static_cast<PWindow *>(window)->_push();
+    static_cast<PWindow *>(window)->push();
     return *window;
   }
 
@@ -22,19 +22,21 @@ protected:
   PWindow();
   virtual ~PWindow();
 
-  void set_background_color(GColor color);
+  Layer *getRootLayer() const;
 
-  virtual void on_load() {}
-  virtual void on_unload() {}
+  void setBackgroundColor(GColor color);
 
-  virtual void on_appear() {}
-  virtual void on_disappear() {}
+  virtual void onLoad() {}
+  virtual void onUnload() {}
+
+  virtual void onAppear() {}
+  virtual void onDisappear() {}
 
 private:
-  Window *_window;
+  Window *window;
 
-  void _push();
-  void _unload_and_delete();
+  void push();
+  void unloadAndDelete();
 
-  template <void (PWindow::*Method)()> static void _dispatch(Window *window);
+  template <void (PWindow::*Method)()> static void dispatch(Window *window);
 };
