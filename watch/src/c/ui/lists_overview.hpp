@@ -7,7 +7,7 @@
 
 class ListsOverview : public PWindow {
 public:
-  ListsOverview();
+  explicit ListsOverview();
 
 protected:
   void onLoad() override;

@@ -9,7 +9,7 @@
 
 class ListsMenu : public PMenuLayer {
 public:
-  ListsMenu(PWindow &window, GRect bounds);
+  explicit ListsMenu(PWindow &window, GRect bounds);
 
   void addShoppingList(ShoppingList list);
 

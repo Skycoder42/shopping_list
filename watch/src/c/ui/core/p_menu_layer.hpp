@@ -12,7 +12,7 @@ public:
   Layer *getLayer() const;
 
 protected:
-  PMenuLayer(PWindow &window, GRect bounds);
+  explicit PMenuLayer(PWindow &window, GRect bounds);
   virtual ~PMenuLayer();
 
   void setNormalColors(GColor background, GColor foreground);

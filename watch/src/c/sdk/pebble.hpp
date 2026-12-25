@@ -18,6 +18,10 @@
 #include <string.h>
 #include <time.h>
 
+// pebble.h replaces functions such as write() with macros that break <memory>,
+// so it must be included first as well.
+#include <memory>
+
 extern "C" {
 #include <pebble.h>
 }

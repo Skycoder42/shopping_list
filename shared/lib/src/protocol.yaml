@@ -1,0 +1,15 @@
+watch_out: ../watch/src/c/data
+watch_messages:
+  load_shopping_lists:
+    reload: bool
+app_messages:
+  add_shopping_list:
+    id: uuid
+    name: string
+    numItems: uint16
+  update_shopping_list:
+    id: uuid
+    name: string
+    numItems: uint16
+  remove_shopping_list:
+    id: uuid

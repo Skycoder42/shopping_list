@@ -21,10 +21,11 @@ public:
   void dismiss(bool animated = true);
 
 protected:
-  PWindow();
+  explicit PWindow(bool withStatusBar = true);
   virtual ~PWindow();
 
   Layer *getRootLayer() const;
+  GRect getRootLayerBounds() const;
 
   void setBackgroundColor(GColor color);
 
