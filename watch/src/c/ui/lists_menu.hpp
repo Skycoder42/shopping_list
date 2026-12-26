@@ -2,10 +2,9 @@
 
 #include <vector>
 
-#include "../sdk/pebble.hpp"
+#include <pebble.hpp>
 
 #include "c/data/shopping_list.hpp"
-#include "core/p_menu_layer.hpp"
 
 class ListsMenu : public PMenuLayer {
 public:

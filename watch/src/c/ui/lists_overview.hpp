@@ -2,7 +2,8 @@
 
 #include <optional>
 
-#include "c/ui/core/p_window.hpp"
+#include <pebble.hpp>
+
 #include "c/ui/lists_menu.hpp"
 
 class ListsOverview : public PWindow {

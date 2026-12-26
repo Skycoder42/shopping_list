@@ -47,6 +47,8 @@ def configure_cxx(ctx):
         env.CXX_TGT_F = ['-c', '-o']
         env.CXXFLAGS = [flag for flag in env.CFLAGS if flag not in C_ONLY_FLAGS] + CXX_FLAGS
         env.append_value('LDFLAGS', ['-lstdc++_nano'])
+        # Make the C++ SDK wrapper available as `#include <pebble.hpp>`
+        env.append_value('INCLUDES', [ctx.path.find_dir('src/c/sdk').abspath()])
 
 
 def options(ctx):

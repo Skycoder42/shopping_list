@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "../../sdk/pebble.hpp"
+#include "../wrapper/sdk.hpp"
 
 class PWindow {
 public:
@@ -21,7 +21,7 @@ public:
   void dismiss(bool animated = true);
 
 protected:
-  explicit PWindow(bool withStatusBar = true);
+  explicit PWindow();
   virtual ~PWindow();
 
   Layer *getRootLayer() const;

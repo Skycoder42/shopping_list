@@ -72,9 +72,9 @@ resources/       - Images, fonts, and other resources (not present)
 
 ## C++ Conventions
 
-The SDK has no official C++ support. The setup lives in `watch/wscript` (g++ flags) and `watch/src/c/core/runtime.cpp` (`new`/`delete` and error handlers).
+The SDK has no official C++ support. The setup lives in `watch/wscript` (g++ flags) and `watch/src/c/sdk/wrapper/runtime.cpp` (`new`/`delete` and error handlers).
 
-- Include `core/pebble.hpp`, never `<pebble.h>` directly: the SDK header has no `extern "C"` guard.
+- Include `<pebble.hpp>` (`watch/src/c/sdk/pebble.hpp`), never `<pebble.h>` directly: the SDK header has no `extern "C"` guard. Files inside `watch/src/c/sdk` include `wrapper/sdk.hpp` by relative path instead.
 - Exceptions and RTTI are disabled. A failed `new` or an invalid container operation logs an error and crashes the app. Use `new (std::nothrow)` for large allocations that may fail.
 - SDK callbacks are plain function pointers: use static functions or lambdas without captures, and pass `this` as user data.
 - `<vector>`, `<memory>` and templates are cheap. Use `std::string`, `std::map` and `std::function` sparingly, as each adds several hundred bytes.

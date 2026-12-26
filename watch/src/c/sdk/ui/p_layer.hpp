@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../sdk/pebble.hpp"
+#include "../wrapper/sdk.hpp"
 
 class PLayer {
 public:
