@@ -20,7 +20,13 @@
     },
     "messageKeys": [],
     "resources": {
-      "media": []
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "ICON_LOADING",
+          "file": "icons/loading.png"
+        }
+      ]
     }
   }
 }

@@ -1,17 +1,13 @@
 
 #include "lists_menu.hpp"
+#include "c/ui/colors.hpp"
 
 #include <string>
 
 ListsMenu::ListsMenu(PWindow &window, GRect bounds)
     : PMenuLayer(window, bounds) {
-  // dark
-  this->setNormalColors(GColorBlack, GColorRichBrilliantLavender);
-  this->setHighlightColors(GColorRichBrilliantLavender, GColorImperialPurple);
-
-  // // light
-  // this->setNormalColors(GColorWhite, GColorImperialPurple);
-  // this->setHighlightColors(GColorImperialPurple, GColorWhite);
+  this->setNormalColors(Colors::background, Colors::onBackground);
+  this->setHighlightColors(Colors::highlight, Colors::onHighlight);
 }
 
 void ListsMenu::addShoppingList(ShoppingList list) {

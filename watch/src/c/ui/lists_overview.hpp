@@ -5,6 +5,8 @@
 #include <pebble.hpp>
 
 #include "c/ui/lists_menu.hpp"
+#include "ui/p_bitmap_layer.hpp"
+#include "ui/p_status_bar_layer.hpp"
 
 class ListsOverview : public PWindow {
 public:
@@ -15,5 +17,8 @@ protected:
   void onUnload() override;
 
 private:
-  std::optional<ListsMenu> menuLayer;
+  std::optional<PStatusBarLayer> statusBar;
+  std::optional<PBitmapLayer> loadingIcon;
+
+  std::optional<ListsMenu> menu;
 };
