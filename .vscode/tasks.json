@@ -4,11 +4,19 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Setup pebble compile commands",
+      "label": "Watch pebble compile commands",
       "type": "shell",
-      "command": "pebble compile-commands",
+      "command": "last=; while :; do now=$(find src -name '*.c' -o -name '*.cpp' | sort); if [ \"$now\" != \"$last\" ]; then last=$now; pebble compile-commands; fi; sleep 2; done",
       "options": {
-        "cwd": "watch"
+        "cwd": "${workspaceFolder}/watch"
+      },
+      "isBackground": true,
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        "reveal": "never",
+        "panel": "dedicated"
       },
       "problemMatcher": []
     }
