@@ -49,6 +49,18 @@ Only keep a connection open (`pebble logs`, `--logs`) while you actually need it
 
 Repeat with `--emulator <platform>` for each platform in `targetPlatforms` in package.json. Round displays (chalk, gabbro) and the smaller aplite/diorite screens need their own check.
 
+### Sandboxed Environments
+
+In a sandbox, `pebble` commands may end with this traceback. It is expected, ignore it:
+
+```
+Exception ignored in atexit callback <function wait_for_cleanup at 0x...>:
+...
+OSError: [Errno 30] Read-only file system: '.../pebble-sdk/settings.json'
+```
+
+The CLI only fails to save its own settings on exit, after the command has finished. The exit code and the result of the command are not affected. Errors about any other file are real.
+
 ### Headless Environments
 
 If you're running in an environment without a window server (e.g., headless Linux, Docker, CI), you must add `--vnc` to **all commands that interact with the emulator**. This includes app installs, screenshots, button presses, and any `emu-*` commands:

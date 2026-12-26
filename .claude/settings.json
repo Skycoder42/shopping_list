@@ -1,5 +1,10 @@
 {
   "sandbox": {
+    "filesystem": {
+      "allowWrite": [
+        "~/.local/share/pebble-sdk/pending_analytics.json"
+      ]
+    },
     "network": {
       "allow": [
         "pypi.org",
