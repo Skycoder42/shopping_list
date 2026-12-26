@@ -2,18 +2,15 @@
 
 #include "../wrapper/sdk.hpp"
 
+#include "p_layer.hpp"
 #include "p_window.hpp"
 
-class PMenuLayer {
-public:
-  PMenuLayer(const PMenuLayer &) = delete;
-  PMenuLayer &operator=(const PMenuLayer &) = delete;
-
-  Layer *getLayer() const;
-
+class PMenuLayer : PLayer {
 protected:
   explicit PMenuLayer(PWindow &window, GRect bounds);
   virtual ~PMenuLayer();
+
+  Layer *getLayer() const;
 
   void setNormalColors(GColor background, GColor foreground);
   void setHighlightColors(GColor background, GColor foreground);
