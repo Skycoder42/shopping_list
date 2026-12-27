@@ -39,7 +39,10 @@ void ListsMenu::drawRow(GContext *ctx, const Layer *cellLayer,
 }
 
 void ListsMenu::selectClick(MenuIndex *cellIndex) {
-  const ShoppingList &list = this->shoppingLists[cellIndex->row];
+  if (this->shoppingLists.empty()) {
+    return;
+  }
 
+  const ShoppingList &list = this->shoppingLists[cellIndex->row];
   APP_LOG(APP_LOG_LEVEL_INFO, "Selected list: %s", list.name.c_str());
 }

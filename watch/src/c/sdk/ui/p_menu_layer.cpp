@@ -13,7 +13,7 @@ struct PMenuLayer::Dispatch<Method> {
 };
 
 PMenuLayer::PMenuLayer(PWindow &window, MenuLayer *layer)
-    : PLayerOf(layer, menu_layer_get_layer(layer)) {
+    : PLayerOf(layer, menu_layer_get_layer(layer)), window(window) {
   menu_layer_set_click_config_onto_window(layer, window.getWindow());
   menu_layer_set_callbacks(
       layer, this,
@@ -24,6 +24,10 @@ PMenuLayer::PMenuLayer(PWindow &window, MenuLayer *layer)
           .draw_header = Dispatch<&PMenuLayer::drawHeader>::call,
           .select_click = Dispatch<&PMenuLayer::selectClick>::call,
       });
+}
+
+PMenuLayer::~PMenuLayer() {
+  window_set_click_config_provider(window.getWindow(), nullptr);
 }
 
 int16_t PMenuLayer::getHeaderHeight(uint16_t sectionIndex) {

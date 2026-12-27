@@ -9,6 +9,7 @@ class PMenuLayer : public PLayerOf<MenuLayer, menu_layer_destroy> {
 protected:
   explicit PMenuLayer(PWindow &window, GRect frame)
       : PMenuLayer(window, menu_layer_create(frame)) {}
+  virtual ~PMenuLayer();
 
   void setNormalColors(GColor background, GColor foreground) {
     menu_layer_set_normal_colors(layer, background, foreground);
@@ -32,6 +33,8 @@ protected:
   virtual void selectClick(MenuIndex *cellIndex);
 
 private:
+  PWindow &window;
+
   explicit PMenuLayer(PWindow &window, MenuLayer *layer);
 
   template <auto Method> struct Dispatch;
