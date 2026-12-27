@@ -1,15 +1,21 @@
-watch_out: ../watch/src/c/data
-watch_messages:
-  load_shopping_lists:
-    reload: bool
-app_messages:
-  add_shopping_list:
-    id: uuid
-    name: string
-    numItems: uint16
-  update_shopping_list:
-    id: uuid
-    name: string
-    numItems: uint16
-  remove_shopping_list:
-    id: uuid
+watchOut: ../watch/src/c/data
+watchConfig: ../watch/package.json
+maxStringSize: 64
+watchMessages:
+  shoppingLists:
+    load:
+      reload: bool
+appMessages:
+  shoppingLists:
+    add:
+      id: uuid
+      name: string
+      numItems: uint16
+    update:
+      id: uuid
+      name: string
+      numItems: uint16
+    remove:
+      id: uuid
+    loaded:
+      error: string?

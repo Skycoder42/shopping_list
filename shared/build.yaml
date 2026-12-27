@@ -1,0 +1,36 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          map: false
+          when: false
+          run_only_if_triggered: true
+      json_serializable:
+        options:
+          checked: true
+          run_only_if_triggered: true
+      source_gen:combining_builder:
+        options:
+          ignore_for_file:
+            - cast_nullable_to_non_nullable
+            - document_ignores
+            - lines_longer_than_80_chars
+            - no_raw_types
+            - prefer_const_constructors
+            - strict_raw_type
+            - unused_element
+triggers:
+  freezed:freezed:
+    - annotation Freezed
+    - annotation freezed
+    - annotation unfreezed
+  json_serializable:json_serializable:
+    - annotation JsonSerializable
+    - annotation jsonSerializable
+    - annotation JsonLiteral
+    - annotation jsonLiteral
+    - annotation JsonEnum
+    - annotation jsonEnum
+    - annotation YamlSerializable
+    - annotation yamlSerializable

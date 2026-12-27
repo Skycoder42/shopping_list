@@ -1,2 +1,3 @@
 plugins:
   dart_test_tools: ^8.4.3
+  freezed_lint: ^0.1.0

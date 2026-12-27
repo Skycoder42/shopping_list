@@ -18,7 +18,14 @@
     "watchapp": {
       "watchface": false
     },
-    "messageKeys": [],
+    "messageKeys": [
+      "cmd",
+      "error",
+      "id",
+      "name",
+      "numItems",
+      "reload"
+    ],
     "resources": {
       "media": [
         {
