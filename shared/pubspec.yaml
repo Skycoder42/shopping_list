@@ -18,3 +18,4 @@ dev_dependencies:
   freezed: ^4.0.3
   json_serializable: ^6.15.2
   meta: ^1.19.0
+  source_helper: ^1.6.0

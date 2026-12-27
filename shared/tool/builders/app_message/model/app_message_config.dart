@@ -1,13 +1,21 @@
+import 'dart:collection';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../yaml_serializable.dart';
+import 'app_message_constants.dart';
 import 'app_message_field.dart';
 
 part 'app_message_config.freezed.dart';
 part 'app_message_config.g.dart';
 
 @freezed
-sealed class AppMessageConfig with _$AppMessageConfig {
+sealed class const AppMessageConfig._() with _$AppMessageConfig {
+  static final _fieldKeys = Expando<Set<String>>('AppMessageConfig.fieldKeys');
+  static final _targetGroups = Expando<AppMessageTargetGroups>(
+    'AppMessageConfig.targetGroups',
+  );
+
   @yamlSerializable
   const factory({
     required String watchOut,
@@ -19,6 +27,51 @@ sealed class AppMessageConfig with _$AppMessageConfig {
 
   factory fromYaml(Map<dynamic, dynamic>? json) =>
       _$AppMessageConfigFromJson(json!);
+
+  Set<String> get fieldKeys =>
+      _fieldKeys[this] ??= _collectKeys([watchMessages, appMessages]);
+
+  AppMessageTargetGroups get targetGroups =>
+      _targetGroups[this] ??= _collectTargetGroups();
+
+  Set<String> _collectKeys(Iterable<AppMessageTarget> targets) {
+    final allFields = SplayTreeSet<String>()
+      ..addAll(
+        targets
+            .expand((t) => t.values)
+            .expand((g) => g.values)
+            .expand((m) => m.keys),
+      );
+    if (!allFields.add(AppMessageConstants.commandKey)) {
+      throw const FormatException(
+        'The field key "${AppMessageConstants.commandKey}" '
+        'is reserved and must not be used',
+      );
+    }
+    return allFields;
+  }
+
+  AppMessageTargetGroups _collectTargetGroups() {
+    final targetGroups = <String, AppMessageTargetPair>{};
+
+    for (final MapEntry(key: groupName, value: message)
+        in watchMessages.entries) {
+      targetGroups
+          .putIfAbsent(groupName, () => (app: {}, watch: {}))
+          .watch
+          .addAll(message);
+    }
+
+    for (final MapEntry(key: groupName, value: message)
+        in appMessages.entries) {
+      targetGroups
+          .putIfAbsent(groupName, () => (app: {}, watch: {}))
+          .app
+          .addAll(message);
+    }
+
+    return targetGroups;
+  }
 }
 
 typedef AppMessageTarget = Map<String, AppMessageGroup>;
@@ -26,3 +79,7 @@ typedef AppMessageTarget = Map<String, AppMessageGroup>;
 typedef AppMessageGroup = Map<String, AppMessage>;
 
 typedef AppMessage = Map<String, AppMessageField>;
+
+typedef AppMessageTargetPair = ({AppMessageGroup app, AppMessageGroup watch});
+
+typedef AppMessageTargetGroups = Map<String, AppMessageTargetPair>;
