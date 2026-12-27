@@ -1,18 +1,8 @@
 #include "p_custom_layer.hpp"
 
-PCustomLayer::PCustomLayer(GRect frame)
-    : layer(layer_create_with_data(frame, sizeof(PCustomLayer *))) {
-  auto layer = getLayer();
+PCustomLayer::PCustomLayer(Layer *layer) : PLayerOf(layer, layer) {
   getThis(layer) = this;
   layer_set_update_proc(layer, dispatchDraw);
-}
-
-PCustomLayer::~PCustomLayer() {
-  layer_destroy(getLayer());
-}
-
-Layer *PCustomLayer::getLayer() const {
-  return layer;
 }
 
 PCustomLayer *&PCustomLayer::getThis(Layer *layer) {

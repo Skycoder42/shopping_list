@@ -5,17 +5,22 @@
 #include "p_layer.hpp"
 #include "p_window.hpp"
 
-class PMenuLayer : PLayer {
+class PMenuLayer : public PLayerOf<MenuLayer, menu_layer_destroy> {
 protected:
-  explicit PMenuLayer(PWindow &window, GRect bounds);
-  virtual ~PMenuLayer();
+  explicit PMenuLayer(PWindow &window, GRect frame)
+      : PMenuLayer(window, menu_layer_create(frame)) {}
 
-  Layer *getLayer() const;
+  void setNormalColors(GColor background, GColor foreground) {
+    menu_layer_set_normal_colors(layer, background, foreground);
+  }
 
-  void setNormalColors(GColor background, GColor foreground);
-  void setHighlightColors(GColor background, GColor foreground);
+  void setHighlightColors(GColor background, GColor foreground) {
+    menu_layer_set_highlight_colors(layer, background, foreground);
+  }
 
-  void reloadData();
+  void reloadData() {
+    menu_layer_reload_data(layer);
+  }
 
   virtual int16_t getHeaderHeight(uint16_t sectionIndex);
   virtual void drawHeader(GContext *ctx, const Layer *cellLayer,
@@ -27,7 +32,7 @@ protected:
   virtual void selectClick(MenuIndex *cellIndex);
 
 private:
-  MenuLayer *layer;
+  explicit PMenuLayer(PWindow &window, MenuLayer *layer);
 
   template <auto Method> struct Dispatch;
 };

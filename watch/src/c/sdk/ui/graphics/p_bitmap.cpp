@@ -8,13 +8,13 @@ PBitmap::~PBitmap() {
   gbitmap_destroy(bitmap);
 }
 
-std::shared_ptr<PBitmap> PBitmap::createWithResource(uint32_t resourceId) {
+std::unique_ptr<PBitmap> PBitmap::createWithResource(uint32_t resourceId) {
   auto bitmap = gbitmap_create_with_resource(resourceId);
   if (bitmap == nullptr) {
     return nullptr;
   }
 
-  return std::shared_ptr<PBitmap>(new PBitmap(bitmap));
+  return std::unique_ptr<PBitmap>(new PBitmap(bitmap));
 }
 
 GBitmap *PBitmap::getBitmap() const {

@@ -5,7 +5,7 @@
 
 class PBitmap {
 public:
-  static std::shared_ptr<PBitmap> createWithResource(uint32_t resourceId);
+  static std::unique_ptr<PBitmap> createWithResource(uint32_t resourceId);
 
   ~PBitmap();
 
