@@ -8,9 +8,112 @@ import os.path
 top = '.'
 out = 'build'
 
+# Replaces the SDK default `-std=c99`. The GNU dialect is needed for `strnlen`,
+# `typeof`, statement expressions and `__attribute__((cleanup))`.
+C_STANDARD = '-std=gnu17'
+
+# Extra warnings on top of the SDK's `-Wall -Wextra -Werror`. The SDK keeps `-Werror`,
+# so each of these is a compile error.
+C_WARNINGS = [
+    # Implicit narrowing and sign changes (in C, this includes -Wsign-conversion and
+    # -Wfloat-conversion). Values from the phone must be clamped explicitly.
+    '-Wconversion',
+    # Any `float` that is promoted to `double` pulls in ~1.5 KB of software floating point
+    '-Wdouble-promotion',
+    '-Wfloat-equal',
+    # printf-style format checks and snprintf truncation. APP_LOG is not covered: the SDK
+    # declares app_log() without a format attribute.
+    '-Wformat=2',
+    '-Wformat-overflow=2',
+    '-Wformat-truncation=2',
+    '-Wformat-signedness',
+    # Use after free, also when the pointer is only compared after the free
+    '-Wuse-after-free=3',
+    '-Wnull-dereference',
+    # Stricter array bounds, together with -fstrict-flex-arrays=3 below
+    '-Warray-bounds=2',
+    # The app stack is small: no variable-length arrays or alloca, and a budget per function
+    '-Wvla',
+    '-Walloca',
+    '-Wstack-usage=1024',
+    # Prototypes and declarations
+    '-Wstrict-prototypes',
+    '-Wold-style-definition',
+    '-Wmissing-prototypes',
+    # Shadowed variables, writable string literals, casts that drop const or alignment
+    '-Wshadow',
+    '-Wwrite-strings',
+    '-Wcast-qual',
+    '-Wcast-align=strict',
+    '-Wpointer-arith',
+    # Copy-paste mistakes
+    '-Wduplicated-cond',
+    '-Wduplicated-branches',
+    '-Wlogical-op',
+    '-Winit-self',
+]
+
+# The SDK downgrades these warnings to non-fatal. Make them errors again.
+C_ERRORS = [
+    # Keep the level: a plain -Werror=format-truncation would reset it to 1
+    '-Werror=format-truncation=2',
+    '-Werror=cast-function-type',
+    '-Werror=unused-function',
+    '-Werror=unused-variable',
+    '-Werror=unused-value',
+    '-Werror=zero-length-bounds',
+]
+
+# Code generation that makes bugs fail in a defined way.
+C_HARDENING = [
+    # Only `[]` is a flexible array member. `[0]` and `[1]` trailing arrays are bounds-checked.
+    '-fstrict-flex-arrays=3',
+]
+
+# Zero-fill uninitialized local variables. Not used in analyzer builds, so that the
+# analyzer can still report reads of uninitialized variables.
+C_AUTO_INIT = ['-ftrivial-auto-var-init=zero']
+
+# `pebble build -- --analyze`: GCC static analyzer (leaks, double free, use after free,
+# NULL dereference, ...). Slower, use it in CI or before committing.
+ANALYZER_FLAGS = ['-fanalyzer']
+
+# `pebble build -- --sanitize`: UndefinedBehaviorSanitizer in trap mode. No runtime library
+# is needed; undefined behavior executes a trap instruction and crashes the app at the
+# faulting line instead of continuing silently.
+SANITIZER_FLAGS = [
+    '-fsanitize=undefined',
+    '-fsanitize=bounds-strict',
+    '-fsanitize-trap=all',
+]
+
 
 def options(ctx):
     ctx.load('pebble_sdk')
+    ctx.add_option('--analyze', action='store_true', default=False,
+                   help='Run the GCC static analyzer (-fanalyzer) during the build')
+    ctx.add_option('--sanitize', action='store_true', default=False,
+                   help='Build with UndefinedBehaviorSanitizer in trap mode')
+
+
+def configure_c(ctx):
+    """Apply the C standard, warnings and hardening flags to every platform."""
+    for platform in ctx.env.TARGET_PLATFORMS:
+        env = ctx.all_envs[platform]
+        # Duplicate global definitions in two files are a link error instead of being merged
+        replaced = {'-std=c99': C_STANDARD, '-fcommon': '-fno-common'}
+        env.CFLAGS = [replaced.get(flag, flag) for flag in env.CFLAGS]
+        env.append_value('CFLAGS', C_WARNINGS + C_ERRORS + C_HARDENING)
+
+        if ctx.options.analyze:
+            ctx.msg('Static analyzer ({})'.format(platform), 'enabled', color='CYAN')
+            env.append_value('CFLAGS', ANALYZER_FLAGS)
+        else:
+            env.append_value('CFLAGS', C_AUTO_INIT)
+
+        if ctx.options.sanitize:
+            ctx.msg('UB sanitizer ({})'.format(platform), 'enabled', color='CYAN')
+            env.append_value('CFLAGS', SANITIZER_FLAGS)
 
 
 def configure(ctx):
@@ -21,6 +124,7 @@ def configure(ctx):
     Universal configuration: add your change prior to calling ctx.load('pebble_sdk').
     """
     ctx.load('pebble_sdk')
+    configure_c(ctx)
 
 
 def build(ctx):
