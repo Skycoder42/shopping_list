@@ -1,0 +1,8 @@
+# The app is built with GCC. clangd uses Clang, which does not know all of its flags and
+# attributes. This file affects the editor only, not `pebble build`.
+CompileFlags:
+  Add:
+    # GCC-only warning flags from the wscript, e.g. -Wduplicated-cond
+    - -Wno-unknown-warning-option
+    # GCC-only __malloc__(destroy, 1) in sdk_attrs.h and mem_debug.h
+    - -Wno-ignored-attributes

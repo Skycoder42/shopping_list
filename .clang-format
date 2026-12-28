@@ -3,3 +3,6 @@ BasedOnStyle: LLVM
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 InsertBraces: true
+
+# Macros that expand to a type, so declarations stay on one line
+TypenameMacros: [AUTO_VAR]

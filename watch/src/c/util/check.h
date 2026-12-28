@@ -55,15 +55,26 @@ static inline void auto_free_(void *pp) {
 }
 #define AUTO_FREE __attribute__((cleanup(auto_free_)))
 
-// DEFINE_AUTO_DESTROY(TextLayer, text_layer_destroy) once, then
-// `AUTO_DESTROY(text_layer_destroy) TextLayer *layer = text_layer_create(...);`
+// DEFINE_AUTO_DESTROY(MyLayer, my_layer_destroy) once, then
+// `AUTO_VAR(MyLayer) layer = my_layer_create(...);`
+// SDK types are already defined in sdk_owned.gen.h.
 #define DEFINE_AUTO_DESTROY(T, fn)                                             \
-  static inline void auto_##fn##_(T **pp) {                                    \
+  static inline void auto_destroy_##T##_(T **pp) {                             \
     if (*pp != NULL) {                                                         \
       fn(*pp);                                                                 \
     }                                                                          \
   }
-#define AUTO_DESTROY(fn) __attribute__((cleanup(auto_##fn##_)))
+// For types that are already a pointer, e.g. GFont. AUTO_VAR would add a `*`,
+// so use `AUTO_DESTROY(GFont) GFont font = fonts_load_custom_font(...);`
+#define DEFINE_AUTO_DESTROY_HANDLE(T, fn)                                      \
+  static inline void auto_destroy_##T##_(T *p) {                               \
+    if (*p != NULL) {                                                          \
+      fn(*p);                                                                  \
+    }                                                                          \
+  }
+#define AUTO_DESTROY(T) __attribute__((cleanup(auto_destroy_##T##_)))
+
+#define AUTO_VAR(T) AUTO_DESTROY(T) T *
 
 // Explicit, saturating conversions
 static inline uint16_t clamp_u16(int32_t v) {
