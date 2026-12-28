@@ -93,17 +93,27 @@ def options(ctx):
     ctx.add_option('--analyze', action='store_true', default=False,
                    help='Run the GCC static analyzer (-fanalyzer) during the build')
     ctx.add_option('--sanitize', action='store_true', default=False,
-                   help='Build with UndefinedBehaviorSanitizer in trap mode')
+                   help='Build with UndefinedBehaviorSanitizer in trap mode and MEM_DEBUG')
+    ctx.add_option('--stack-protector', action='store_true', default=False,
+                   help='Build with -fstack-protector-strong')
 
 
 def configure_c(ctx):
     """Apply the C standard, warnings and hardening flags to every platform."""
+    mem_debug_header = ctx.path.find_node('src/c/util/mem_debug.h')
+    if mem_debug_header is None:
+        ctx.fatal('src/c/util/mem_debug.h is missing, it is force-included into every file')
+
     for platform in ctx.env.TARGET_PLATFORMS:
         env = ctx.all_envs[platform]
         # Duplicate global definitions in two files are a link error instead of being merged
         replaced = {'-std=c99': C_STANDARD, '-fcommon': '-fno-common'}
         env.CFLAGS = [replaced.get(flag, flag) for flag in env.CFLAGS]
         env.append_value('CFLAGS', C_WARNINGS + C_ERRORS + C_HARDENING)
+        # Resolve includes relative to src/c
+        env.append_value('INCLUDES', [ctx.path.find_dir('src/c').abspath()])
+        # Include mem_debug.h everywhere as it overwrite malloc/free/...
+        env.append_value('CFLAGS', ['-include', mem_debug_header.abspath()])
 
         if ctx.options.analyze:
             ctx.msg('Static analyzer ({})'.format(platform), 'enabled', color='CYAN')
@@ -114,6 +124,10 @@ def configure_c(ctx):
         if ctx.options.sanitize:
             ctx.msg('UB sanitizer ({})'.format(platform), 'enabled', color='CYAN')
             env.append_value('CFLAGS', SANITIZER_FLAGS)
+            env.append_value('DEFINES', ['MEM_DEBUG'])
+
+        if ctx.options.stack_protector:
+            env.append_value('CFLAGS', ['-fstack-protector-strong'])
 
 
 def configure(ctx):

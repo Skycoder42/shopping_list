@@ -1,0 +1,77 @@
+#pragma once
+
+#include <pebble.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define LOG_E(fmt, ...) APP_LOG(APP_LOG_LEVEL_ERROR, fmt, ##__VA_ARGS__)
+#define LOG_I(fmt, ...) APP_LOG(APP_LOG_LEVEL_INFO, fmt, ##__VA_ARGS__)
+
+#define PANIC(fmt, ...)                                                        \
+  do {                                                                         \
+    LOG_E("PANIC: " fmt, ##__VA_ARGS__);                                       \
+    __builtin_trap();                                                          \
+  } while (0)
+
+#define ASSERT(cond)                                                           \
+  do {                                                                         \
+    if (__builtin_expect(!(cond), 0)) {                                        \
+      PANIC("ASSERT(%s)", #cond);                                              \
+    }                                                                          \
+  } while (0)
+
+// Number of elements of an array. Fails to compile when given a pointer.
+#define ARRAY_LEN(a)                                                           \
+  (sizeof(a) / sizeof((a)[0]) +                                                \
+   0 * sizeof(char[1 - 2 * __builtin_types_compatible_p(                       \
+                               __typeof__(a), __typeof__(&(a)[0]))]))
+
+// Destroy an owned object and set the pointer to NULL
+#define DESTROY(fn, p)                                                         \
+  do {                                                                         \
+    if ((p) != NULL) {                                                         \
+      fn(p);                                                                   \
+      (p) = NULL;                                                              \
+    }                                                                          \
+  } while (0)
+
+// Move ownership out of a variable: returns the pointer and sets the variable
+// to NULL.
+#define TAKE(p)                                                                \
+  ({                                                                           \
+    __typeof__(p) take_tmp_ = (p);                                             \
+    (p) = NULL;                                                                \
+    take_tmp_;                                                                 \
+  })
+
+// `AUTO_FREE char *buf = NULL;` frees buf when it goes out of scope.
+static inline void auto_free_(void *pp) {
+  void *p;
+  memcpy(&p, pp, sizeof p);
+  free(p);
+}
+#define AUTO_FREE __attribute__((cleanup(auto_free_)))
+
+// DEFINE_AUTO_DESTROY(TextLayer, text_layer_destroy) once, then
+// `AUTO_DESTROY(text_layer_destroy) TextLayer *layer = text_layer_create(...);`
+#define DEFINE_AUTO_DESTROY(T, fn)                                             \
+  static inline void auto_##fn##_(T **pp) {                                    \
+    if (*pp != NULL) {                                                         \
+      fn(*pp);                                                                 \
+    }                                                                          \
+  }
+#define AUTO_DESTROY(fn) __attribute__((cleanup(auto_##fn##_)))
+
+// Explicit, saturating conversions
+static inline uint16_t clamp_u16(int32_t v) {
+  if (v < 0) {
+    return 0;
+  }
+  if (v > UINT16_MAX) {
+    return UINT16_MAX;
+  }
+  return (uint16_t)v;
+}
