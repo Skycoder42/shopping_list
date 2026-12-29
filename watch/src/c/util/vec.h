@@ -24,7 +24,8 @@ void *_vec_grow(void *data, uint16_t *cap, size_t item_size, uint16_t min_cap);
   bool method_prefix##_reserve(T##Vector *v, uint16_t cap);                    \
   T *method_prefix##_push(T##Vector *v);                                       \
   bool method_prefix##_remove(T##Vector *v, uint16_t i);                       \
-  void method_prefix##_clear(T##Vector *v);
+  void method_prefix##_clear(T##Vector *v);                                    \
+  DEFINE_AUTO_DESTROY(T##Vector, method_prefix##_destroy)
 
 #define VEC_DEFINE(T, method_prefix, item_dtor)                                \
   struct T##Vector {                                                           \
