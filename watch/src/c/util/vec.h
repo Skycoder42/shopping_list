@@ -8,33 +8,33 @@
 
 #include "base.h"
 
-void *_vec_grow(void *data, size_t *cap, size_t item_size, size_t min_cap);
+void *_vec_grow(void *data, uint16_t *cap, size_t item_size, uint16_t min_cap);
 
 #define VEC_NO_DTOR(item) ((void)(item))
 
-#define VEC_DECLARE(VecName, method_prefix, T)                                 \
-  typedef struct VecName VecName;                                              \
+#define VEC_DECLARE(T, method_prefix)                                          \
+  typedef struct T##Vector T##Vector;                                          \
                                                                                \
-  void method_prefix##_destroy(VecName *v);                                    \
-  VecName *method_prefix##_create(size_t initialCap)                           \
+  void method_prefix##_destroy(T##Vector *v);                                  \
+  T##Vector *method_prefix##_create(uint16_t initialCap)                       \
       SDK_OWNED_BY(method_prefix##_destroy);                                   \
-  size_t method_prefix##_len(const VecName *v);                                \
-  T *method_prefix##_get(VecName *v, size_t i);                                \
-  const T *method_prefix##_cget(const VecName *v, size_t i);                   \
-  bool method_prefix##_reserve(VecName *v, size_t cap);                        \
-  T *method_prefix##_push(VecName *v);                                         \
-  bool method_prefix##_remove(VecName *v, size_t i);                           \
-  void method_prefix##_clear(VecName *v);
+  uint16_t method_prefix##_len(const T##Vector *v);                            \
+  T *method_prefix##_get(T##Vector *v, uint16_t i);                            \
+  const T *method_prefix##_cget(const T##Vector *v, uint16_t i);               \
+  bool method_prefix##_reserve(T##Vector *v, uint16_t cap);                    \
+  T *method_prefix##_push(T##Vector *v);                                       \
+  bool method_prefix##_remove(T##Vector *v, uint16_t i);                       \
+  void method_prefix##_clear(T##Vector *v);
 
-#define VEC_DEFINE(VecName, method_prefix, T, item_dtor)                       \
-  struct VecName {                                                             \
+#define VEC_DEFINE(T, method_prefix, item_dtor)                                \
+  struct T##Vector {                                                           \
     T *data;                                                                   \
-    size_t len;                                                                \
-    size_t cap;                                                                \
+    uint16_t len;                                                              \
+    uint16_t cap;                                                              \
   };                                                                           \
                                                                                \
-  VecName *method_prefix##_create(size_t initialCap) {                         \
-    AUTO_FREE VecName *vector = calloc(1, sizeof(VecName));                    \
+  T##Vector *method_prefix##_create(uint16_t initialCap) {                     \
+    AUTO_FREE T##Vector *vector = calloc(1, sizeof(T##Vector));                \
     if (!vector) {                                                             \
       return NULL;                                                             \
     }                                                                          \
@@ -44,25 +44,25 @@ void *_vec_grow(void *data, size_t *cap, size_t item_size, size_t min_cap);
     return TAKE(vector);                                                       \
   }                                                                            \
                                                                                \
-  void method_prefix##_destroy(VecName *v) {                                   \
+  void method_prefix##_destroy(T##Vector *v) {                                 \
     method_prefix##_clear(v);                                                  \
     free(v->data);                                                             \
     free(v);                                                                   \
   }                                                                            \
                                                                                \
-  size_t method_prefix##_len(const VecName *v) {                               \
+  uint16_t method_prefix##_len(const T##Vector *v) {                           \
     return v->len;                                                             \
   }                                                                            \
                                                                                \
-  T *method_prefix##_get(VecName *v, size_t i) {                               \
+  T *method_prefix##_get(T##Vector *v, uint16_t i) {                           \
     return i < v->len ? &v->data[i] : NULL;                                    \
   }                                                                            \
                                                                                \
-  const T *method_prefix##_cget(const VecName *v, size_t i) {                  \
+  const T *method_prefix##_cget(const T##Vector *v, uint16_t i) {              \
     return i < v->len ? &v->data[i] : NULL;                                    \
   }                                                                            \
                                                                                \
-  bool method_prefix##_reserve(VecName *v, size_t cap) {                       \
+  bool method_prefix##_reserve(T##Vector *v, uint16_t cap) {                   \
     if (cap <= v->cap) {                                                       \
       return true;                                                             \
     }                                                                          \
@@ -74,8 +74,9 @@ void *_vec_grow(void *data, size_t *cap, size_t item_size, size_t min_cap);
     return true;                                                               \
   }                                                                            \
                                                                                \
-  T *method_prefix##_push(VecName *v) {                                        \
-    if (v->len == SIZE_MAX || !method_prefix##_reserve(v, v->len + 1)) {       \
+  T *method_prefix##_push(T##Vector *v) {                                      \
+    if (v->len == UINT16_MAX ||                                                \
+        !method_prefix##_reserve(v, (uint16_t)(v->len + 1))) {                 \
       return NULL;                                                             \
     }                                                                          \
     T *item = &v->data[v->len++];                                              \
@@ -83,18 +84,19 @@ void *_vec_grow(void *data, size_t *cap, size_t item_size, size_t min_cap);
     return item;                                                               \
   }                                                                            \
                                                                                \
-  bool method_prefix##_remove(VecName *v, size_t i) {                          \
+  bool method_prefix##_remove(T##Vector *v, uint16_t i) {                      \
     if (i >= v->len) {                                                         \
       return false;                                                            \
     }                                                                          \
     item_dtor(&v->data[i]);                                                    \
-    memmove(&v->data[i], &v->data[i + 1], (v->len - i - 1) * sizeof(T));       \
+    memmove(&v->data[i], &v->data[i + 1],                                      \
+            (size_t)(v->len - i - 1) * sizeof(T));                             \
     v->len--;                                                                  \
     return true;                                                               \
   }                                                                            \
                                                                                \
-  void method_prefix##_clear(VecName *v) {                                     \
-    for (size_t i = 0; i < v->len; i++) {                                      \
+  void method_prefix##_clear(T##Vector *v) {                                   \
+    for (uint16_t i = 0; i < v->len; i++) {                                    \
       item_dtor(&v->data[i]);                                                  \
     }                                                                          \
     v->len = 0;                                                                \

@@ -1,14 +1,14 @@
 #include "vec.h"
 #include <stdlib.h>
 
-void *_vec_grow(void *data, size_t *cap, size_t item_size, size_t min_cap) {
+void *_vec_grow(void *data, uint16_t *cap, size_t item_size, uint16_t min_cap) {
   // Grow by 1.5x, at least 4 items: less waste than doubling on a 128 KB heap.
   size_t new_cap = *cap < 4 ? 4 : *cap + *cap / 2;
   if (new_cap < min_cap) {
     new_cap = min_cap;
   }
-  if (new_cap < *cap) {
-    return NULL;
+  if (new_cap > UINT16_MAX) {
+    new_cap = UINT16_MAX;
   }
 
   size_t bytes;
@@ -20,6 +20,6 @@ void *_vec_grow(void *data, size_t *cap, size_t item_size, size_t min_cap) {
     LOG_E("vec: out of memory growing to %u B", (unsigned)bytes);
     return NULL;
   }
-  *cap = new_cap;
+  *cap = (uint16_t)new_cap;
   return grown;
 }

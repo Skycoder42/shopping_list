@@ -39,6 +39,7 @@ C_WARNINGS = [
     # Prototypes and declarations
     '-Wstrict-prototypes',
     '-Wold-style-definition',
+    '-Wmissing-prototypes',
     # Shadowed variables, writable string literals, casts that drop const or alignment
     '-Wshadow',
     '-Wwrite-strings',
