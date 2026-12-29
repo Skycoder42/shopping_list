@@ -56,6 +56,17 @@ static inline void auto_free_(void *pp) {
 }
 #define AUTO_FREE __attribute__((cleanup(auto_free_)))
 
+// Use instead of strdup: newlib's strdup allocates from newlib's own heap, not
+// from the app heap that free() uses, and fails to link (undefined `_sbrk`).
+static inline char *str_dup(const char *str) {
+  size_t size = strlen(str) + 1;
+  char *copy = malloc(size);
+  if (copy) {
+    memcpy(copy, str, size);
+  }
+  return copy;
+}
+
 // DEFINE_AUTO_DESTROY(MyLayer, my_layer_destroy) once, then
 // `AUTO_VAR(MyLayer) layer = my_layer_create(...);`
 // SDK types are already defined in sdk_owned.gen.h.

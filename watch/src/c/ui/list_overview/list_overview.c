@@ -49,6 +49,11 @@ void list_overview_destroy(ListOverview *window) {
   DESTROY(free, window);
 }
 
+Window *list_overview_get_window(ListOverview *overview) {
+  ASSERT(overview && overview->window);
+  return overview->window;
+}
+
 static void _on_load(Window *window) {
   RESOLVE_THIS
   ASSERT(!this->menu);
@@ -62,7 +67,7 @@ static void _on_load(Window *window) {
     ShoppingList *item = shopping_list_vector_push(this->lists);
     ASSERT(item);
     item->id = (Uuid){.byte15 = i + 1};
-    item->name = strdup("Groceries");
+    item->name = str_dup("Groceries");
     ASSERT(item->name);
     item->numItems = 2 * i;
   }
