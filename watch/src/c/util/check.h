@@ -88,6 +88,12 @@ static inline char *str_dup(const char *str) {
 
 #define AUTO_VAR(T) AUTO_DESTROY(T) T *
 
+#define DECLARE_INITIALIZERS(T, prefix, ...)                                   \
+  typedef T T##Init;                                                           \
+  static inline T##Init *_##prefix##_alloc(__VA_ARGS__);                       \
+  static inline void _##prefix##_free(T##Init *p);                             \
+  DEFINE_AUTO_DESTROY(T##Init, _##prefix##_free)
+
 // Explicit, saturating conversions
 static inline uint16_t clamp_u16(int32_t v) {
   if (v < 0) {

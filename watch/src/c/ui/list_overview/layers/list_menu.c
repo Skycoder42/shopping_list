@@ -3,6 +3,9 @@
 #include "ui/colors.h"
 #include "util/check.h"
 
+DECLARE_INITIALIZERS(ListMenu, list_menu, GRect frame,
+                     ShoppingListVector *lists)
+
 static uint16_t _get_num_rows(MenuLayer *_, uint16_t sectionIndex,
                               void *callback_context);
 static int16_t _get_header_height(MenuLayer *_, uint16_t sectionIndex,
@@ -21,22 +24,33 @@ struct ListMenu {
 
 #define this ((ListMenu *)callback_context)
 
+static inline ListMenuInit *_list_menu_alloc(GRect frame,
+                                             ShoppingListVector *lists) {
+  AUTO_FREE ListMenu *menu = calloc(1, sizeof(ListMenu));
+  AUTO_VAR(MenuLayer) layer = menu_layer_create(frame);
+  if (!layer || !menu || !lists) {
+    return NULL;
+  }
+  menu->layer = TAKE(layer);
+  menu->lists = lists;
+  return TAKE(menu);
+}
+
 ListMenu *list_menu_create(Window *window, GRect frame,
                            ShoppingListVector *lists) {
   ASSERT(window && lists);
 
-  AUTO_VAR(MenuLayer) layer = menu_layer_create(frame);
-  AUTO_FREE ListMenu *menu = calloc(1, sizeof(ListMenu));
-  if (!layer || !menu) {
+  AUTO_VAR(ListMenuInit) menu = _list_menu_alloc(frame, lists);
+  if (!menu) {
     return NULL;
   }
 
-  menu_layer_set_normal_colors(layer, APP_COLOR_BACKGROUND,
+  menu_layer_set_normal_colors(menu->layer, APP_COLOR_BACKGROUND,
                                APP_COLOR_ON_BACKGROUND);
-  menu_layer_set_highlight_colors(layer, APP_COLOR_HIGHLIGHT,
+  menu_layer_set_highlight_colors(menu->layer, APP_COLOR_HIGHLIGHT,
                                   APP_COLOR_ON_HIGHLIGHT);
 
-  menu_layer_set_callbacks(layer, menu,
+  menu_layer_set_callbacks(menu->layer, menu,
                            (MenuLayerCallbacks){
                                .get_num_rows = _get_num_rows,
                                .get_header_height = _get_header_height,
@@ -45,11 +59,8 @@ ListMenu *list_menu_create(Window *window, GRect frame,
                                .select_click = _select_click,
                            });
 
-  // last
-  menu_layer_set_click_config_onto_window(layer, window);
+  menu_layer_set_click_config_onto_window(menu->layer, window);
 
-  menu->layer = TAKE(layer);
-  menu->lists = lists;
   return TAKE(menu);
 }
 
@@ -58,8 +69,12 @@ void list_menu_destroy(ListMenu *layer) {
     return;
   }
 
-  DESTROY(menu_layer_destroy, layer->layer);
-  DESTROY(free, layer);
+  _list_menu_free(layer);
+}
+
+static inline void _list_menu_free(ListMenu *menu) {
+  DESTROY(menu_layer_destroy, menu->layer);
+  DESTROY(free, menu);
 }
 
 Layer *list_menu_get_layer(ListMenu *layer) {

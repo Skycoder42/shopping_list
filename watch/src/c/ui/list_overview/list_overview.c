@@ -3,6 +3,9 @@
 #include "data/shopping_list.h"
 #include "layers/list_menu.h"
 #include "ui/colors.h"
+#include "util/check.h"
+
+DECLARE_INITIALIZERS(ListOverview, list_overview, void)
 
 static void _on_load(Window *window);
 static void _on_unload(Window *window);
@@ -19,7 +22,7 @@ struct ListOverview {
   ListOverview *this = (ListOverview *)window_get_user_data(window);           \
   ASSERT(this && this->window && this->lists);
 
-ListOverview *list_overview_create(void) {
+static inline ListOverviewInit *_list_overview_alloc(void) {
   AUTO_FREE ListOverview *overview = calloc(1, sizeof(ListOverview));
   AUTO_VAR(Window) window = window_create();
   AUTO_VAR(ShoppingListVector) lists = shopping_list_vector_create(5);
@@ -27,14 +30,23 @@ ListOverview *list_overview_create(void) {
     return NULL;
   }
 
-  window_set_user_data(window, overview);
-  window_set_window_handlers(window, (WindowHandlers){
-                                         .load = _on_load,
-                                         .unload = _on_unload,
-                                     });
-
   overview->window = TAKE(window);
   overview->lists = TAKE(lists);
+  return TAKE(overview);
+}
+
+ListOverview *list_overview_create(void) {
+  AUTO_VAR(ListOverviewInit) overview = _list_overview_alloc();
+  if (!overview) {
+    return NULL;
+  }
+
+  window_set_user_data(overview->window, overview);
+  window_set_window_handlers(overview->window, (WindowHandlers){
+                                                   .load = _on_load,
+                                                   .unload = _on_unload,
+                                               });
+
   return TAKE(overview);
 }
 
@@ -43,10 +55,14 @@ void list_overview_destroy(ListOverview *window) {
     return;
   }
 
-  DESTROY(list_menu_destroy, window->menu);
-  DESTROY(shopping_list_vector_destroy, window->lists);
-  DESTROY(window_destroy, window->window);
-  DESTROY(free, window);
+  _list_overview_free(window);
+}
+
+static inline void _list_overview_free(ListOverview *overview) {
+  DESTROY(list_menu_destroy, overview->menu);
+  DESTROY(shopping_list_vector_destroy, overview->lists);
+  DESTROY(window_destroy, overview->window);
+  DESTROY(free, overview);
 }
 
 Window *list_overview_get_window(ListOverview *overview) {
