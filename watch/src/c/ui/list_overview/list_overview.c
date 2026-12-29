@@ -3,6 +3,7 @@
 #include "data/shopping_list.h"
 #include "layers/list_menu.h"
 #include "ui/colors.h"
+#include "ui/layers/progress_layer.h"
 #include "util/check.h"
 
 DECLARE_INITIALIZERS(ListOverview, list_overview, void)
@@ -15,6 +16,8 @@ struct ListOverview {
   ShoppingListVector *lists;
 
   // NULL until on_load
+  StatusBarLayer *statusBar;
+  ProgressLayer *progress;
   ListMenu *menu;
 };
 
@@ -60,6 +63,9 @@ void list_overview_destroy(ListOverview *window) {
 
 static inline void _list_overview_free(ListOverview *overview) {
   DESTROY(list_menu_destroy, overview->menu);
+  DESTROY(progress_layer_destroy, overview->progress);
+  DESTROY(status_bar_layer_destroy, overview->statusBar);
+
   DESTROY(shopping_list_vector_destroy, overview->lists);
   DESTROY(window_destroy, overview->window);
   DESTROY(free, overview);
@@ -90,12 +96,31 @@ static void _on_load(Window *window) {
 #pragma GCC diagnostic pop
 
   Layer *rootLayer = window_get_root_layer(window);
-  GRect bounds = layer_get_bounds(rootLayer);
+  const GRect windowBounds = layer_get_bounds(rootLayer);
 
   window_set_background_color(this->window, APP_COLOR_BACKGROUND);
 
-  AUTO_VAR(ListMenu) menu = list_menu_create(window, bounds, this->lists);
+  AUTO_VAR(StatusBarLayer) statusBar = status_bar_layer_create();
+  status_bar_layer_set_colors(statusBar, APP_COLOR_BACKGROUND,
+                              APP_COLOR_ON_BACKGROUND);
+  status_bar_layer_set_separator_mode(statusBar,
+                                      StatusBarLayerSeparatorModeDotted);
+  layer_add_child(rootLayer, status_bar_layer_get_layer(statusBar));
+
+  const int16_t iconOffset = windowBounds.size.w - STATUS_BAR_LAYER_HEIGHT;
+  const GRect iconFrame =
+      GRect(iconOffset, 0, STATUS_BAR_LAYER_HEIGHT, STATUS_BAR_LAYER_HEIGHT);
+  AUTO_VAR(ProgressLayer) progress = progress_layer_create(iconFrame);
+  layer_add_child(status_bar_layer_get_layer(statusBar),
+                  progress_layer_get_layer(progress));
+
+  const GRect menuFrame =
+      grect_inset(windowBounds, GEdgeInsets4(STATUS_BAR_LAYER_HEIGHT, 0, 0, 0));
+  AUTO_VAR(ListMenu) menu = list_menu_create(window, menuFrame, this->lists);
   layer_add_child(rootLayer, list_menu_get_layer(menu));
+
+  this->statusBar = TAKE(statusBar);
+  this->progress = TAKE(progress);
   this->menu = TAKE(menu);
 }
 
@@ -103,4 +128,6 @@ static void _on_unload(Window *window) {
   RESOLVE_THIS
 
   DESTROY(list_menu_destroy, this->menu);
+  DESTROY(progress_layer_destroy, this->progress);
+  DESTROY(status_bar_layer_destroy, this->statusBar);
 }
