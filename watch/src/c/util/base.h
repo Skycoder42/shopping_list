@@ -4,6 +4,5 @@
 #include <pebble.h>
 
 #include "check.h"
-#include "mem_debug.h"
 #include "sdk_attrs.h"
 // IWYU pragma: end_exports
