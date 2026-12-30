@@ -35,5 +35,11 @@
         }
       ]
     }
+  },
+  "scripts": {
+    "analyze": "pebble build -- --analyze",
+    "build": "pebble build -- --sanitize --stack-protector",
+    "emulator": "npm run build && pebble install --emulator emery --logs",
+    "watch": "npm run build && pebble install --cloudpebble --logs"
   }
 }

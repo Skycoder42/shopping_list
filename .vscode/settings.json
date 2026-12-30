@@ -3,6 +3,7 @@
     "--query-driver=**/arm-none-eabi-g*"
   ],
   "cSpell.words": [
+    "cloudpebble",
     "gbitmap"
   ],
   "files.associations": {

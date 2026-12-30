@@ -6,12 +6,10 @@
 #include "ui/layers/progress_layer.h"
 #include "util/check.h"
 
-DECLARE_INITIALIZERS(ListOverview, list_overview, void)
-
 static void _on_load(Window *window);
 static void _on_unload(Window *window);
 
-struct ListOverview {
+typedef struct {
   Window *window;
   ShoppingListVector *lists;
 
@@ -19,61 +17,31 @@ struct ListOverview {
   StatusBarLayer *statusBar;
   ProgressLayer *progress;
   ListMenu *menu;
-};
+} ListOverview;
 
 #define RESOLVE_THIS                                                           \
   ListOverview *this = (ListOverview *)window_get_user_data(window);           \
   ASSERT(this && this->window && this->lists);
 
-static inline ListOverviewInit *_list_overview_alloc(void) {
+bool list_overview_create(bool animated) {
   AUTO_FREE ListOverview *overview = calloc(1, sizeof(ListOverview));
   AUTO_VAR(Window) window = window_create();
   AUTO_VAR(ShoppingListVector) lists = shopping_list_vector_create(5);
   if (!overview || !window || !lists) {
-    return NULL;
+    return false;
   }
-
   overview->window = TAKE(window);
   overview->lists = TAKE(lists);
-  return TAKE(overview);
-}
-
-ListOverview *list_overview_create(void) {
-  AUTO_VAR(ListOverviewInit) overview = _list_overview_alloc();
-  if (!overview) {
-    return NULL;
-  }
 
   window_set_user_data(overview->window, overview);
   window_set_window_handlers(overview->window, (WindowHandlers){
                                                    .load = _on_load,
                                                    .unload = _on_unload,
                                                });
+  window_stack_push(overview->window, animated);
 
-  return TAKE(overview);
-}
-
-void list_overview_destroy(ListOverview *window) {
-  if (!window) {
-    return;
-  }
-
-  _list_overview_free(window);
-}
-
-static inline void _list_overview_free(ListOverview *overview) {
-  DESTROY(list_menu_destroy, overview->menu);
-  DESTROY(progress_layer_destroy, overview->progress);
-  DESTROY(status_bar_layer_destroy, overview->statusBar);
-
-  DESTROY(shopping_list_vector_destroy, overview->lists);
-  DESTROY(window_destroy, overview->window);
-  DESTROY(free, overview);
-}
-
-Window *list_overview_get_window(ListOverview *overview) {
-  ASSERT(overview && overview->window);
-  return overview->window;
+  TAKE(overview);
+  return true;
 }
 
 static void _on_load(Window *window) {
@@ -130,4 +98,8 @@ static void _on_unload(Window *window) {
   DESTROY(list_menu_destroy, this->menu);
   DESTROY(progress_layer_destroy, this->progress);
   DESTROY(status_bar_layer_destroy, this->statusBar);
+
+  DESTROY(shopping_list_vector_destroy, this->lists);
+  DESTROY(window_destroy, this->window);
+  DESTROY(free, this);
 }
