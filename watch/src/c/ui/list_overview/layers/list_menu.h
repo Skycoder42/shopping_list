@@ -2,7 +2,7 @@
 
 #include "util/base.h"
 
-#include "data/shopping_list.h"
+#include "data/models/shopping_list.h"
 
 typedef struct ListMenu ListMenu;
 

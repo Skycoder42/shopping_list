@@ -1,6 +1,11 @@
 watchOut: ../watch/src/c/data
 watchConfig: ../watch/package.json
 maxStringSize: 64
+models:
+  ShoppingList:
+    id: uuid
+    name: string
+    numItems: uint16
 watchMessages:
   shoppingLists:
     load:
@@ -8,14 +13,13 @@ watchMessages:
 appMessages:
   shoppingLists:
     add:
-      id: uuid
-      name: string
-      numItems: uint16
+      data: $ShoppingList
+      total: uint16
     update:
-      id: uuid
-      name: string
-      numItems: uint16
+      data: $ShoppingList
+      total: uint16
     remove:
       id: uuid
     loaded:
-      error: string?
+      hasError: bool
+      error: string

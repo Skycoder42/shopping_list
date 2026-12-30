@@ -9,6 +9,6 @@ typedef struct {
   uint16_t numItems;
 } ShoppingList;
 
-void shopping_list_free(ShoppingList *shoppingList);
+void shopping_list_free(ShoppingList *this);
 
 VEC_DECLARE(ShoppingList, shopping_list_vector)

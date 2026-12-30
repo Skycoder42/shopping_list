@@ -1,6 +1,6 @@
 #include "list_overview.h"
 
-#include "data/shopping_list.h"
+#include "data/models/shopping_list.h"
 #include "layers/list_menu.h"
 #include "ui/colors.h"
 #include "ui/layers/progress_layer.h"

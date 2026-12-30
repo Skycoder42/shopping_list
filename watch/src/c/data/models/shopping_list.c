@@ -1,10 +1,10 @@
 #include "shopping_list.h"
 
-void shopping_list_free(ShoppingList *shoppingList) {
-  if (!shoppingList) {
+void shopping_list_free(ShoppingList *this) {
+  if (!this) {
     return;
   }
-  free(shoppingList->name);
+  free(this->name);
 }
 
 VEC_DEFINE(ShoppingList, shopping_list_vector, shopping_list_free)

@@ -21,10 +21,12 @@
     "messageKeys": [
       "cmd",
       "error",
+      "hasError",
       "id",
       "name",
       "numItems",
-      "reload"
+      "reload",
+      "total"
     ],
     "resources": {
       "media": [

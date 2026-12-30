@@ -21,6 +21,7 @@ sealed class const AppMessageConfig._() with _$AppMessageConfig {
     required String watchOut,
     required String watchConfig,
     @Default(256) int maxStringSize,
+    @Default({}) AppMessageGroup models,
     @Default({}) AppMessageTarget watchMessages,
     @Default({}) AppMessageTarget appMessages,
   }) = _AppMessageConfig;
@@ -40,7 +41,7 @@ sealed class const AppMessageConfig._() with _$AppMessageConfig {
         targets
             .expand((t) => t.values)
             .expand((g) => g.values)
-            .expand((m) => m.keys),
+            .expand(_expandFieldsFor),
       );
     if (!allFields.add(AppMessageConstants.commandKey)) {
       throw const FormatException(
@@ -49,6 +50,29 @@ sealed class const AppMessageConfig._() with _$AppMessageConfig {
       );
     }
     return allFields;
+  }
+
+  Set<String> _expandFieldsFor(AppMessage message) {
+    final messageKeys = <String>{};
+    _fieldsFor(message, messageKeys);
+    return messageKeys;
+  }
+
+  void _fieldsFor(AppMessage message, Set<String> messageKeys) {
+    for (final MapEntry(:key, :value) in message.entries) {
+      if (value case AppMessageModelField(:final name)) {
+        final model = models[name];
+        if (model == null) {
+          throw FormatException(
+            'Cannot reference non existent model: $name',
+            message,
+          );
+        }
+        _fieldsFor(model, messageKeys);
+      } else if (!messageKeys.add(key)) {
+        throw FormatException('Duplicate key in AppMessage: $key', message);
+      }
+    }
   }
 
   AppMessageTargetGroups _collectTargetGroups() {
