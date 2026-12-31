@@ -94,6 +94,18 @@ sealed class const AppMessageConfig._() with _$AppMessageConfig {
           .addAll(message);
     }
 
+    for (final MapEntry(key: groupName, value: group) in targetGroups.entries) {
+      final overlap = group.watch.keys.toSet().intersection(
+        group.app.keys.toSet(),
+      );
+      if (overlap.isNotEmpty) {
+        throw FormatException(
+          'Duplicate message keys in group $groupName '
+          'across devices: ${overlap.join(', ')}',
+        );
+      }
+    }
+
     return targetGroups;
   }
 }
@@ -107,3 +119,7 @@ typedef AppMessage = Map<String, AppMessageField>;
 typedef AppMessageTargetPair = ({AppMessageGroup app, AppMessageGroup watch});
 
 typedef AppMessageTargetGroups = Map<String, AppMessageTargetPair>;
+
+extension AppMessageTargetPairX on AppMessageTargetPair {
+  AppMessageGroup get all => {...app, ...watch};
+}

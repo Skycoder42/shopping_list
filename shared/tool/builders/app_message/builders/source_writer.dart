@@ -11,8 +11,9 @@ class SourceWriter() {
   Future<void> writeSource(
     Directory dir,
     String name,
-    AppMessage message,
-  ) async {
+    AppMessage message, {
+    bool vector = false,
+  }) async {
     final snakeName = name.snake;
     final sourceFile = File.fromUri(dir.uri.resolve('$snakeName.c'));
     final sourceSink = await sourceFile.openWriteFormatted();
@@ -26,15 +27,29 @@ class SourceWriter() {
         ..indent.writeln('}');
 
       for (final MapEntry(key: fieldName, value: field) in message.entries) {
-        if (field case AppMessageStringField()) {
-          sourceSink.indent.writeln('free(this->$fieldName);');
+        switch (field) {
+          case AppMessageStringField():
+            sourceSink.indent.writeln(
+              'free((char*)(uintptr_t)this->$fieldName);',
+            );
+          case AppMessageModelField(:final name):
+            sourceSink.indent.writeln(
+              '${name.snake}_free(&(this->$fieldName));',
+            );
+          default:
+            break;
         }
       }
 
       sourceSink
         ..writeln('}')
-        ..writeln()
-        ..writeln('VEC_DEFINE($name, ${snakeName}_vector, ${snakeName}_free)');
+        ..writeln();
+
+      if (vector) {
+        sourceSink
+          ..writeln('VEC_DEFINE($name, ${snakeName}_vector, ${snakeName}_free)')
+          ..writeln();
+      }
     } finally {
       await sourceSink.flush();
       await sourceSink.close();

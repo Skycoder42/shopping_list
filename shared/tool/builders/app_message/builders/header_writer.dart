@@ -11,8 +11,9 @@ class HeaderWriter() {
   Future<void> writeHeader(
     Directory dir,
     String name,
-    AppMessage message,
-  ) async {
+    AppMessage message, {
+    bool vector = false,
+  }) async {
     final snakeName = name.snake;
     final headerFile = File.fromUri(dir.uri.resolve('$snakeName.h'));
     final headerSink = await headerFile.openWriteFormatted();
@@ -20,8 +21,15 @@ class HeaderWriter() {
       headerSink
         ..writeln('#pragma once')
         ..writeln()
-        ..writeln('#include "util/base.h"')
-        ..writeln('#include "util/vec.h"')
+        ..writeln('#include "util/base.h" // IWYU pragma: keep');
+      if (vector) {
+        headerSink.writeln('#include "util/vec.h"');
+      }
+      headerSink.writeln();
+      for (final include in _resolveIncludes(message.values)) {
+        headerSink.writeln('#include "$include"');
+      }
+      headerSink
         ..writeln()
         ..writeln('typedef struct {');
 
@@ -38,19 +46,29 @@ class HeaderWriter() {
         ..writeln('} $name;')
         ..writeln()
         ..writeln('void ${snakeName}_free($name *this);')
-        ..writeln()
-        ..writeln('VEC_DECLARE($name, ${snakeName}_vector)')
         ..writeln();
+
+      if (vector) {
+        headerSink
+          ..writeln('VEC_DECLARE($name, ${snakeName}_vector)')
+          ..writeln();
+      }
     } finally {
       await headerSink.flush();
       await headerSink.close();
     }
   }
 
+  Set<String> _resolveIncludes(Iterable<AppMessageField> fields) => {
+    for (final field in fields)
+      if (field case AppMessageModelField(:final name))
+        'data/models/${name.snake}.h',
+  };
+
   String _resolveWatchType(AppMessageField field) => switch (field) {
     AppMessageBoolField() => 'bool',
     AppMessageUuidField() => 'Uuid',
-    AppMessageStringField() => 'char *',
+    AppMessageStringField() => 'const char *',
     AppMessageUint8Field() => 'uint8_t',
     AppMessageUint16Field() => 'uint16_t',
     AppMessageUint32Field() => 'uint32_t',
@@ -59,6 +77,6 @@ class HeaderWriter() {
     AppMessageInt16Field() => 'int16_t',
     AppMessageInt32Field() => 'int32_t',
     AppMessageInt64Field() => 'int64_t',
-    AppMessageModelField(:final name) => 'const $name *',
+    AppMessageModelField(:final name) => name,
   };
 }

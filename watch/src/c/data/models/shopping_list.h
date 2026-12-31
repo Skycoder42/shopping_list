@@ -1,11 +1,11 @@
 #pragma once
 
-#include "util/base.h"
+#include "util/base.h" // IWYU pragma: keep
 #include "util/vec.h"
 
 typedef struct {
   Uuid id;
-  char *name;
+  const char *name;
   uint16_t numItems;
 } ShoppingList;
 

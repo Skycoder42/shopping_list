@@ -19,8 +19,7 @@ void *_vec_grow(void *data, uint16_t *cap, size_t item_size, uint16_t min_cap);
   T##Vector *method_prefix##_create(uint16_t initialCap)                       \
       SDK_OWNED_BY(method_prefix##_destroy);                                   \
   uint16_t method_prefix##_len(const T##Vector *v);                            \
-  T *method_prefix##_get(T##Vector *v, uint16_t i);                            \
-  const T *method_prefix##_cget(const T##Vector *v, uint16_t i);               \
+  const T *method_prefix##_get(T##Vector *v, uint16_t i);                      \
   bool method_prefix##_reserve(T##Vector *v, uint16_t cap);                    \
   T *method_prefix##_push(T##Vector *v);                                       \
   bool method_prefix##_remove(T##Vector *v, uint16_t i);                       \
@@ -55,11 +54,7 @@ void *_vec_grow(void *data, uint16_t *cap, size_t item_size, uint16_t min_cap);
     return v->len;                                                             \
   }                                                                            \
                                                                                \
-  T *method_prefix##_get(T##Vector *v, uint16_t i) {                           \
-    return i < v->len ? &v->data[i] : NULL;                                    \
-  }                                                                            \
-                                                                               \
-  const T *method_prefix##_cget(const T##Vector *v, uint16_t i) {              \
+  const T *method_prefix##_get(const T##Vector *v, uint16_t i) {               \
     return i < v->len ? &v->data[i] : NULL;                                    \
   }                                                                            \
                                                                                \
