@@ -102,7 +102,7 @@ static void _draw_row(GContext *ctx, const Layer *cell_layer,
                       MenuIndex *cell_index, void *callback_context) {
   ASSERT(this && this->lists);
   const ShoppingList *list =
-      shopping_list_vector_cget(this->lists, cell_index->row);
+      shopping_list_vector_get(this->lists, cell_index->row);
   ASSERT(list);
 
   char subtitle[sizeof("Items: 65535")];
@@ -115,7 +115,7 @@ static void _select_click(MenuLayer *_, MenuIndex *cell_index,
                           void *callback_context) {
   ASSERT(this && this->lists);
   const ShoppingList *list =
-      shopping_list_vector_cget(this->lists, cell_index->row);
+      shopping_list_vector_get(this->lists, cell_index->row);
   if (!list) {
     LOG_W("Found no item at index %u", cell_index->row);
     return;

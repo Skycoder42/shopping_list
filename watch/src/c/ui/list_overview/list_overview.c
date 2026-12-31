@@ -5,6 +5,7 @@
 #include "ui/colors.h"
 #include "ui/layers/progress_layer.h"
 #include "util/check.h"
+#include <string.h>
 
 static void _on_load(Window *window);
 static void _on_unload(Window *window);
@@ -54,12 +55,13 @@ static void _on_load(Window *window) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wanalyzer-malloc-leak"
   for (uint8_t i = 0; i < 5; ++i) {
+    const ShoppingList itemInit = {.id = {.byte15 = i + 1},
+                                   .name = str_dup("Groceries"),
+                                   .numItems = 2 * i};
+    ASSERT(itemInit.name);
+
     ShoppingList *item = shopping_list_vector_push(this->lists);
-    ASSERT(item);
-    item->id = (Uuid){.byte15 = i + 1};
-    item->name = str_dup("Groceries");
-    ASSERT(item->name);
-    item->numItems = 2 * i;
+    memcpy(item, &itemInit, sizeof(*item));
   }
 #pragma GCC diagnostic pop
 
