@@ -45,7 +45,11 @@ class HeaderWriter() {
       headerSink
         ..writeln('} $name;')
         ..writeln()
-        ..writeln('void ${snakeName}_free($name *this);')
+        ..writeln('void ${snakeName}_release($name *this);')
+        ..writeln()
+        ..writeln('void ${snakeName}_move($name *dest, $name *src);')
+        ..writeln()
+        ..writeln('DEFINE_AUTO_RELEASE($name, ${snakeName}_release)')
         ..writeln();
 
       if (vector) {

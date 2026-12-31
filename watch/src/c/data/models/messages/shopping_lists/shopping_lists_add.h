@@ -9,4 +9,8 @@ typedef struct {
   uint16_t total;
 } ShoppingListsAdd;
 
-void shopping_lists_add_free(ShoppingListsAdd *this);
+void shopping_lists_add_release(ShoppingListsAdd *this);
+
+void shopping_lists_add_move(ShoppingListsAdd *dest, ShoppingListsAdd *src);
+
+DEFINE_AUTO_RELEASE(ShoppingListsAdd, shopping_lists_add_release)

@@ -9,4 +9,9 @@ typedef struct {
   uint16_t total;
 } ShoppingListsUpdate;
 
-void shopping_lists_update_free(ShoppingListsUpdate *this);
+void shopping_lists_update_release(ShoppingListsUpdate *this);
+
+void shopping_lists_update_move(ShoppingListsUpdate *dest,
+                                ShoppingListsUpdate *src);
+
+DEFINE_AUTO_RELEASE(ShoppingListsUpdate, shopping_lists_update_release)

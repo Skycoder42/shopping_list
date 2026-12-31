@@ -88,6 +88,15 @@ static inline char *str_dup(const char *str) {
 
 #define AUTO_VAR(T) AUTO_DESTROY(T) T *
 
+#define DEFINE_AUTO_RELEASE(T, fn)                                             \
+  static inline void auto_release_##T##_(T *p) {                               \
+    fn(p);                                                                     \
+  }
+
+#define AUTO_RELEASE(T) __attribute__((cleanup(auto_release_##T##_)))
+
+#define AUTO_VALUE(T) AUTO_RELEASE(T) T
+
 #define DECLARE_INITIALIZERS(T, prefix, ...)                                   \
   typedef T T##Init;                                                           \
   static inline T##Init *_##prefix##_alloc(__VA_ARGS__);                       \

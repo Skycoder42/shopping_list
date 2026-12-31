@@ -1,11 +1,11 @@
 #include "list_overview.h"
 
+#include "data/models/messages/shopping_lists/shopping_lists_add.h"
 #include "data/models/shopping_list.h"
 #include "layers/list_menu.h"
 #include "ui/colors.h"
 #include "ui/layers/progress_layer.h"
 #include "util/check.h"
-#include <string.h>
 
 static void _on_load(Window *window);
 static void _on_unload(Window *window);
@@ -50,20 +50,18 @@ static void _on_load(Window *window) {
   ASSERT(!this->menu);
 
   // TODO DBG REMOVE FILL SAMPLE DATA
-  // False positive: the vector owns the names, but the analyzer cannot see into
-  // shopping_list_vector_push
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wanalyzer-malloc-leak"
   for (uint8_t i = 0; i < 5; ++i) {
-    const ShoppingList itemInit = {.id = {.byte15 = i + 1},
-                                   .name = str_dup("Groceries"),
-                                   .numItems = 2 * i};
-    ASSERT(itemInit.name);
+    AUTO_VALUE(ShoppingListsAdd) addMessage = {
+        .total = 5,
+        .data = {.id = {.byte15 = i + 1},
+                 .name = str_dup("Groceries"),
+                 .numItems = 2 * i},
+    };
+    ASSERT(addMessage.data.name);
 
     ShoppingList *item = shopping_list_vector_push(this->lists);
-    memcpy(item, &itemInit, sizeof(*item));
+    shopping_list_move(item, &addMessage.data);
   }
-#pragma GCC diagnostic pop
 
   Layer *rootLayer = window_get_root_layer(window);
   const GRect windowBounds = layer_get_bounds(rootLayer);

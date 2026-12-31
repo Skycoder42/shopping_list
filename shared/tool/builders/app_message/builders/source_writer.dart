@@ -21,7 +21,7 @@ class SourceWriter() {
       sourceSink
         ..writeln('#include "$snakeName.h"')
         ..writeln()
-        ..writeln('void ${snakeName}_free($name *this) {')
+        ..writeln('void ${snakeName}_release($name *this) {')
         ..indent.writeln('if (!this) {')
         ..indent.indent.writeln('return;')
         ..indent.writeln('}');
@@ -34,7 +34,7 @@ class SourceWriter() {
             );
           case AppMessageModelField(:final name):
             sourceSink.indent.writeln(
-              '${name.snake}_free(&(this->$fieldName));',
+              '${name.snake}_release(&(this->$fieldName));',
             );
           default:
             break;
@@ -42,12 +42,22 @@ class SourceWriter() {
       }
 
       sourceSink
+        ..indent.writeln('memset(this, 0, sizeof($name));')
+        ..writeln('}')
+        ..writeln()
+        ..writeln('void ${snakeName}_move($name *dest, $name *src) {')
+        ..indent.writeln('ASSERT(src && dest && src != dest);')
+        ..indent.writeln('${snakeName}_release(dest);')
+        ..indent.writeln('memcpy(dest, src, sizeof($name));')
+        ..indent.writeln('memset(src, 0, sizeof($name));')
         ..writeln('}')
         ..writeln();
 
       if (vector) {
         sourceSink
-          ..writeln('VEC_DEFINE($name, ${snakeName}_vector, ${snakeName}_free)')
+          ..writeln(
+            'VEC_DEFINE($name, ${snakeName}_vector, ${snakeName}_release)',
+          )
           ..writeln();
       }
     } finally {
