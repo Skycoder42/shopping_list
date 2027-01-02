@@ -26,8 +26,8 @@ typedef struct {
 
 bool list_overview_create(bool animated) {
   AUTO_FREE ListOverview *overview = calloc(1, sizeof(ListOverview));
-  AUTO_VAR(Window) window = window_create();
-  AUTO_VAR(ShoppingListVector) lists = shopping_list_vector_create(5);
+  SCOPED(Window) *window = window_create();
+  SCOPED(ShoppingListVector) *lists = shopping_list_vector_create(5);
   if (!overview || !window || !lists) {
     return false;
   }
@@ -51,7 +51,8 @@ static void _on_load(Window *window) {
 
   // TODO DBG REMOVE FILL SAMPLE DATA
   for (uint8_t i = 0; i < 5; ++i) {
-    AUTO_VALUE(ShoppingListsAdd) addMessage = {
+    SCOPED(ShoppingListsAdd)
+    addMessage = {
         .total = 5,
         .data = {.id = {.byte15 = i + 1},
                  .name = str_dup("Groceries"),
@@ -68,7 +69,7 @@ static void _on_load(Window *window) {
 
   window_set_background_color(this->window, APP_COLOR_BACKGROUND);
 
-  AUTO_VAR(StatusBarLayer) statusBar = status_bar_layer_create();
+  SCOPED(StatusBarLayer) *statusBar = status_bar_layer_create();
   status_bar_layer_set_colors(statusBar, APP_COLOR_BACKGROUND,
                               APP_COLOR_ON_BACKGROUND);
   status_bar_layer_set_separator_mode(statusBar,
@@ -78,13 +79,13 @@ static void _on_load(Window *window) {
   const int16_t iconOffset = windowBounds.size.w - STATUS_BAR_LAYER_HEIGHT;
   const GRect iconFrame =
       GRect(iconOffset, 0, STATUS_BAR_LAYER_HEIGHT, STATUS_BAR_LAYER_HEIGHT);
-  AUTO_VAR(ProgressLayer) progress = progress_layer_create(iconFrame);
+  SCOPED(ProgressLayer) *progress = progress_layer_create(iconFrame);
   layer_add_child(status_bar_layer_get_layer(statusBar),
                   progress_layer_get_layer(progress));
 
   const GRect menuFrame =
       grect_inset(windowBounds, GEdgeInsets4(STATUS_BAR_LAYER_HEIGHT, 0, 0, 0));
-  AUTO_VAR(ListMenu) menu = list_menu_create(window, menuFrame, this->lists);
+  SCOPED(ListMenu) *menu = list_menu_create(window, menuFrame, this->lists);
   layer_add_child(rootLayer, list_menu_get_layer(menu));
 
   this->statusBar = TAKE(statusBar);

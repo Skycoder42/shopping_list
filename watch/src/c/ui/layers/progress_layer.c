@@ -10,8 +10,8 @@ struct ProgressLayer {
 
 static inline ProgressLayerInit *_progress_layer_alloc(GRect frame) {
   AUTO_FREE ProgressLayer *layer = calloc(1, sizeof(ProgressLayer));
-  AUTO_VAR(BitmapLayer) bitmapLayer = bitmap_layer_create(frame);
-  AUTO_VAR(GBitmap) progressIcon =
+  SCOPED(BitmapLayer) *bitmapLayer = bitmap_layer_create(frame);
+  SCOPED(GBitmap) *progressIcon =
       gbitmap_create_with_resource(RESOURCE_ID_ICON_LOADING);
   if (!progressIcon || !bitmapLayer || !layer) {
     return NULL;
@@ -22,7 +22,7 @@ static inline ProgressLayerInit *_progress_layer_alloc(GRect frame) {
 }
 
 ProgressLayer *progress_layer_create(GRect frame) {
-  AUTO_VAR(ProgressLayerInit) this = _progress_layer_alloc(frame);
+  SCOPED(ProgressLayerInit) *this = _progress_layer_alloc(frame);
   if (!this) {
     return NULL;
   }

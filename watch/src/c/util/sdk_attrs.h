@@ -3,12 +3,12 @@
 
 #include <pebble.h>
 
-#include "check.h" // IWYU pragma: keep
+#include "memory.h" // IWYU pragma: keep
 
 // Pairs each create function with its destroy function
 #define SDK_OWNED_BY(destroy) __attribute__((__malloc__(destroy, 1)))
 
-// Every SDK create/destroy pair and the AUTO_VAR support for its type,
+// Every SDK create/destroy pair and the SCOPED support for its type,
 // generated from pebble.h by tool/gen_sdk_owned.py.
 #include "sdk_owned.gen.h"
 

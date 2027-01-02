@@ -5,7 +5,7 @@ The generated header redeclares every SDK create function with
 `SDK_OWNED_BY(destroy)` (see src/c/util/sdk_attrs.h), so GCC and its analyzer
 know which destroy function belongs to each created object. It also defines the
 cleanup function of every created type (see DEFINE_AUTO_DESTROY in
-src/c/util/check.h), so `AUTO_VAR(GBitmap) icon = ...` works for all of them.
+src/c/util/memory.h), so `SCOPED(GBitmap) *icon = ...` works for all of them.
 
 How pairs are found, using libclang on each target platform's pebble.h:
 - A destroy function returns void, takes exactly one parameter and is named

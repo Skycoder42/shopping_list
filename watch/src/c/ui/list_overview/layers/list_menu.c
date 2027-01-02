@@ -27,7 +27,7 @@ struct ListMenu {
 static inline ListMenuInit *_list_menu_alloc(GRect frame,
                                              ShoppingListVector *lists) {
   AUTO_FREE ListMenu *menu = calloc(1, sizeof(ListMenu));
-  AUTO_VAR(MenuLayer) layer = menu_layer_create(frame);
+  SCOPED(MenuLayer) *layer = menu_layer_create(frame);
   if (!layer || !menu || !lists) {
     return NULL;
   }
@@ -40,7 +40,7 @@ ListMenu *list_menu_create(Window *window, GRect frame,
                            ShoppingListVector *lists) {
   ASSERT(window && lists);
 
-  AUTO_VAR(ListMenuInit) menu = _list_menu_alloc(frame, lists);
+  SCOPED(ListMenuInit) *menu = _list_menu_alloc(frame, lists);
   if (!menu) {
     return NULL;
   }
