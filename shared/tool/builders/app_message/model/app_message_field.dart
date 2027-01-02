@@ -23,8 +23,6 @@ sealed class const AppMessageField._() with _$AppMessageField {
   const factory uint16() = AppMessageUint16Field;
   @yamlSerializable
   const factory uint32() = AppMessageUint32Field;
-  @yamlSerializable
-  const factory uint64() = AppMessageUint64Field;
 
   @yamlSerializable
   const factory int8() = AppMessageInt8Field;
@@ -32,8 +30,6 @@ sealed class const AppMessageField._() with _$AppMessageField {
   const factory int16() = AppMessageInt16Field;
   @yamlSerializable
   const factory int32() = AppMessageInt32Field;
-  @yamlSerializable
-  const factory int64() = AppMessageInt64Field;
 
   @yamlSerializable
   const factory model({required String name}) = AppMessageModelField;
@@ -61,11 +57,9 @@ sealed class const AppMessageField._() with _$AppMessageField {
     AppMessageUint8Field() => 1,
     AppMessageUint16Field() => 2,
     AppMessageUint32Field() => 4,
-    AppMessageUint64Field() => 8,
     AppMessageInt8Field() => 1,
     AppMessageInt16Field() => 2,
     AppMessageInt32Field() => 4,
-    AppMessageInt64Field() => 8,
     AppMessageModelField(:final name) =>
       modelSizes[name] ??
           (throw FormatException('Missing max payload size for model: $name')),

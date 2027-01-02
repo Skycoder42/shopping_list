@@ -86,11 +86,9 @@ class ModelHeaderWriter() {
     AppMessageUint8Field() => 'uint8_t',
     AppMessageUint16Field() => 'uint16_t',
     AppMessageUint32Field() => 'uint32_t',
-    AppMessageUint64Field() => 'uint64_t',
     AppMessageInt8Field() => 'int8_t',
     AppMessageInt16Field() => 'int16_t',
     AppMessageInt32Field() => 'int32_t',
-    AppMessageInt64Field() => 'int64_t',
     AppMessageModelField(:final name) => name,
   };
 }
