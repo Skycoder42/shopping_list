@@ -14,4 +14,11 @@ void shopping_lists_update_release(ShoppingListsUpdate *this);
 void shopping_lists_update_move(ShoppingListsUpdate *dest,
                                 ShoppingListsUpdate *src);
 
+DictionaryResult
+shopping_lists_update_serialize(DictionaryIterator *dict,
+                                const ShoppingListsUpdate *this);
+
+DictionaryResult shopping_lists_update_deserialize(DictionaryIterator *dict,
+                                                   ShoppingListsUpdate *this);
+
 DEFINE_AUTO_RELEASE(ShoppingListsUpdate, shopping_lists_update_release)

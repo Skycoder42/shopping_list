@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:source_helper/source_helper.dart';
 
-import '../model/app_message_config.dart';
-import '../model/app_message_field.dart';
-import '../util/formatting_sink.dart';
-import '../util/indented_sink.dart';
+import '../../model/app_message_config.dart';
+import '../../model/app_message_field.dart';
+import '../../util/formatting_sink.dart';
+import '../../util/indented_sink.dart';
 
-class SourceWriter() {
+class ModelSourceWriter() {
   Future<void> writeSource(
     Directory dir,
     String name,

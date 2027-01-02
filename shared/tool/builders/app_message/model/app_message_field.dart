@@ -6,52 +6,37 @@ part 'app_message_field.freezed.dart';
 part 'app_message_field.g.dart';
 
 @Freezed(unionKey: 'type', fromJson: true, toJson: true)
-sealed class AppMessageField with _$AppMessageField {
+sealed class const AppMessageField._() with _$AppMessageField {
   @yamlSerializable
   @FreezedUnionValue('bool')
-  const factory boolean({@JsonKey(name: 'default') bool? defaultValue}) =
-      AppMessageBoolField;
+  const factory boolean() = AppMessageBoolField;
 
   @yamlSerializable
-  const factory uuid({@JsonKey(name: 'default') String? defaultValue}) =
-      AppMessageUuidField;
+  const factory uuid() = AppMessageUuidField;
 
   @yamlSerializable
-  const factory string({
-    int? maxLen,
-    @JsonKey(name: 'default') String? defaultValue,
-  }) = AppMessageStringField;
+  const factory string({int? maxLen}) = AppMessageStringField;
 
   @yamlSerializable
-  const factory uint8({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageUint8Field;
+  const factory uint8() = AppMessageUint8Field;
   @yamlSerializable
-  const factory uint16({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageUint16Field;
+  const factory uint16() = AppMessageUint16Field;
   @yamlSerializable
-  const factory uint32({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageUint32Field;
+  const factory uint32() = AppMessageUint32Field;
   @yamlSerializable
-  const factory uint64({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageUint64Field;
+  const factory uint64() = AppMessageUint64Field;
 
   @yamlSerializable
-  const factory int8({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageInt8Field;
+  const factory int8() = AppMessageInt8Field;
   @yamlSerializable
-  const factory int16({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageInt16Field;
+  const factory int16() = AppMessageInt16Field;
   @yamlSerializable
-  const factory int32({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageInt32Field;
+  const factory int32() = AppMessageInt32Field;
   @yamlSerializable
-  const factory int64({@JsonKey(name: 'default') int? defaultValue}) =
-      AppMessageInt64Field;
+  const factory int64() = AppMessageInt64Field;
 
-  const factory model({
-    required String name,
-    @JsonKey(name: 'default') int? defaultValue,
-  }) = AppMessageModelField;
+  @yamlSerializable
+  const factory model({required String name}) = AppMessageModelField;
 
   factory fromJson(dynamic json) => switch (json) {
     final String str when str.startsWith(r'$') => _$AppMessageFieldFromJson({
@@ -64,5 +49,25 @@ sealed class AppMessageField with _$AppMessageField {
       'Unsupported JSON type for AppMessageField: ${json.runtimeType}',
       json,
     ),
+  };
+
+  int maxPayloadSize(
+    int defaultStringSize,
+    Map<String, int> modelSizes,
+  ) => switch (this) {
+    AppMessageBoolField() => 1,
+    AppMessageUuidField() => 16,
+    AppMessageStringField(:final int? maxLen) => maxLen ?? defaultStringSize,
+    AppMessageUint8Field() => 1,
+    AppMessageUint16Field() => 2,
+    AppMessageUint32Field() => 4,
+    AppMessageUint64Field() => 8,
+    AppMessageInt8Field() => 1,
+    AppMessageInt16Field() => 2,
+    AppMessageInt32Field() => 4,
+    AppMessageInt64Field() => 8,
+    AppMessageModelField(:final name) =>
+      modelSizes[name] ??
+          (throw FormatException('Missing max payload size for model: $name')),
   };
 }

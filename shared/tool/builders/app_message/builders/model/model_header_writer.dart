@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:source_helper/source_helper.dart';
 
-import '../model/app_message_config.dart';
-import '../model/app_message_field.dart';
-import '../util/formatting_sink.dart';
-import '../util/indented_sink.dart';
+import '../../model/app_message_config.dart';
+import '../../model/app_message_field.dart';
+import '../../util/formatting_sink.dart';
+import '../../util/indented_sink.dart';
 
-class HeaderWriter() {
+class ModelHeaderWriter() {
   Future<void> writeHeader(
     Directory dir,
     String name,
@@ -48,6 +48,16 @@ class HeaderWriter() {
         ..writeln('void ${snakeName}_release($name *this);')
         ..writeln()
         ..writeln('void ${snakeName}_move($name *dest, $name *src);')
+        ..writeln()
+        ..writeln(
+          'DictionaryResult ${snakeName}_serialize '
+          '(DictionaryIterator* dict, const $name *this);',
+        )
+        ..writeln()
+        ..writeln(
+          'DictionaryResult ${snakeName}_deserialize '
+          '(DictionaryIterator* dict, $name *this);',
+        )
         ..writeln()
         ..writeln('DEFINE_AUTO_RELEASE($name, ${snakeName}_release)')
         ..writeln();

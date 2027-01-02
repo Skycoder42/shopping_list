@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -34,6 +35,16 @@ sealed class const AppMessageConfig._() with _$AppMessageConfig {
 
   AppMessageTargetGroups get targetGroups =>
       _targetGroups[this] ??= _collectTargetGroups();
+
+  ({int watch, int app}) maxPayloadSizes() {
+    final modelSizes = <String, int>{};
+    // Precompute model sizes
+    models._maxPayloadSize(maxStringSize, modelSizes, addModel: true);
+    return (
+      watch: watchMessages._maxPayloadSize(maxStringSize, modelSizes),
+      app: appMessages._maxPayloadSize(maxStringSize, modelSizes),
+    );
+  }
 
   Set<String> _collectKeys(Iterable<AppMessageTarget> targets) {
     final allFields = SplayTreeSet<String>()
@@ -112,14 +123,55 @@ sealed class const AppMessageConfig._() with _$AppMessageConfig {
 
 typedef AppMessageTarget = Map<String, AppMessageGroup>;
 
+extension AppMessageTargetX on AppMessageTarget {
+  int _maxPayloadSize(
+    int defaultStringSize,
+    Map<String, int> modelSizes, {
+    bool addModel = false,
+  }) => values
+      .map(
+        (g) => g._maxPayloadSize(
+          defaultStringSize,
+          modelSizes,
+          addModel: addModel,
+        ),
+      )
+      .fold(0, max);
+}
+
 typedef AppMessageGroup = Map<String, AppMessage>;
+
+extension AppMessageGroupX on AppMessageGroup {
+  int _maxPayloadSize(
+    int defaultStringSize,
+    Map<String, int> modelSizes, {
+    bool addModel = false,
+  }) {
+    var maxSize = 0;
+    for (final MapEntry(:key, :value) in entries) {
+      final modelSize = value._maxPayloadSize(defaultStringSize, modelSizes);
+      if (addModel) {
+        modelSizes[key] = modelSize;
+      }
+      maxSize = max(maxSize, modelSize);
+    }
+    return maxSize;
+  }
+}
 
 typedef AppMessage = Map<String, AppMessageField>;
 
-typedef AppMessageTargetPair = ({AppMessageGroup app, AppMessageGroup watch});
+extension AppMessageX on AppMessage {
+  int _maxPayloadSize(int defaultStringSize, Map<String, int> modelSizes) =>
+      values
+          .map((field) => field.maxPayloadSize(defaultStringSize, modelSizes))
+          .fold(1 /* for the COMMAND */, (a, b) => a + b);
+}
 
-typedef AppMessageTargetGroups = Map<String, AppMessageTargetPair>;
+typedef AppMessageTargetPair = ({AppMessageGroup app, AppMessageGroup watch});
 
 extension AppMessageTargetPairX on AppMessageTargetPair {
   AppMessageGroup get all => {...app, ...watch};
 }
+
+typedef AppMessageTargetGroups = Map<String, AppMessageTargetPair>;

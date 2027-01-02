@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:checked_yaml/checked_yaml.dart';
 
-import 'builders/watch_model_builder.dart';
+import 'builders/model/watch_model_builder.dart';
+import 'builders/service/watch_service_builder.dart';
 import 'model/app_message_config.dart';
 
 void main(List<String> args) async {
@@ -16,5 +17,8 @@ void main(List<String> args) async {
   );
 
   final watchModelBuilder = WatchModelBuilder();
+  final watchServiceBuilder = WatchServiceBuilder();
+
   await watchModelBuilder.build(appMessageConfig);
+  await watchServiceBuilder.build(appMessageConfig);
 }
